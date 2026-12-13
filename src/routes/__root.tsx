@@ -1,7 +1,7 @@
 import { createRealtimeClient } from '@neon/realtime/client'
 import { drizzleParsers } from '@neon/realtime-drizzle/client'
 import { RealtimeProvider } from '@neon/realtime-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   HeadContent,
   Scripts,
@@ -47,11 +47,28 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const [realtimeClient] = useState(() =>
-    createRealtimeClient({
-      url: import.meta.env.NEON_REALTIME_URL ?? '',
-      parsers: { ...drizzleParsers },
-    }),
+  const [realtimeClient, setRealtimeClient] = useState<ReturnType<
+    typeof createRealtimeClient
+  > | null>(null)
+
+  useEffect(() => {
+    const url = import.meta.env.NEON_REALTIME_URL
+    if (!url) return
+    setRealtimeClient(
+      createRealtimeClient({
+        url,
+        parsers: { ...drizzleParsers },
+      }),
+    )
+  }, [])
+
+  const content = (
+    <>
+      <div className="fixed top-4 left-4 z-50">
+        <ModeToggle />
+      </div>
+      {children}
+    </>
   )
 
   return (
@@ -61,12 +78,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <ThemeProvider defaultTheme="system" storageKey="theme">
-          <RealtimeProvider client={realtimeClient}>
-            <div className="fixed top-4 left-4 z-50">
-              <ModeToggle />
-            </div>
-            {children}
-          </RealtimeProvider>
+          {realtimeClient ? (
+            <RealtimeProvider client={realtimeClient}>{content}</RealtimeProvider>
+          ) : (
+            content
+          )}
         </ThemeProvider>
         <TanStackDevtools
           config={{
