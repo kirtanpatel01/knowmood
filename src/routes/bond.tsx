@@ -8,6 +8,7 @@ import { NotificationPopover } from '#/components/space/notification-popover'
 import { ProfilePopover } from '#/components/space/profile-popover'
 import { Spinner } from '#/components/ui/spinner'
 import { LiveBondsWatcher } from '#/hooks/use-live-bonds'
+import { getSessionUser } from '#/lib/auth.functions'
 import {
   sealedBondsQueryOptions,
   sealedNotificationsQueryOptions,
@@ -15,17 +16,19 @@ import {
 } from '#/lib/queries'
 
 export const Route = createFileRoute('/bond')({
-  loader: async ({ context }) => {
-    try {
-      const [data] = await Promise.all([
-        context.queryClient.ensureQueryData(spaceBondQueryOptions),
-        context.queryClient.ensureQueryData(sealedNotificationsQueryOptions),
-        context.queryClient.ensureQueryData(sealedBondsQueryOptions),
-      ])
-      return data
-    } catch {
+  beforeLoad: async () => {
+    const user = await getSessionUser()
+    if (!user) {
       throw redirect({ to: '/login' })
     }
+  },
+  loader: async ({ context }) => {
+    const [data] = await Promise.all([
+      context.queryClient.ensureQueryData(spaceBondQueryOptions),
+      context.queryClient.ensureQueryData(sealedNotificationsQueryOptions),
+      context.queryClient.ensureQueryData(sealedBondsQueryOptions),
+    ])
+    return data
   },
   pendingComponent: () => (
     <main className="flex min-h-screen items-center justify-center p-6">

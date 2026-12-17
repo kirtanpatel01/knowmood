@@ -10,6 +10,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
+import { Logo } from '#/components/logo'
 import { ModeToggle } from '#/components/mode-toggle'
 import { ThemeProvider } from '#/components/theme-provider'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -38,6 +39,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
     links: [
       {
+        rel: 'icon',
+        type: 'image/svg+xml',
+        href: '/favicon.svg',
+      },
+      {
         rel: 'stylesheet',
         href: appCss,
       },
@@ -64,7 +70,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
   const content = (
     <>
-      <div className="fixed top-4 left-4 z-50">
+      <div className="fixed top-4 left-4 z-50 flex items-center gap-2">
+        <Logo />
         <ModeToggle />
       </div>
       {children}
