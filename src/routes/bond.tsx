@@ -4,8 +4,6 @@ import { HeartHandshake, Users } from 'lucide-react'
 import { useState } from 'react'
 import { AvailableUsersCard } from '#/components/space/available-users-card'
 import { BondCard } from '#/components/space/bond-card'
-import { NotificationPopover } from '#/components/space/notification-popover'
-import { ProfilePopover } from '#/components/space/profile-popover'
 import { Spinner } from '#/components/ui/spinner'
 import { LiveBondsWatcher } from '#/hooks/use-live-bonds'
 import { getSessionUser } from '#/lib/auth.functions'
@@ -40,7 +38,6 @@ export const Route = createFileRoute('/bond')({
 
 function BondPage() {
   const { data: bondData } = useSuspenseQuery(spaceBondQueryOptions)
-  const { user } = bondData
   const [mobileTab, setMobileTab] = useState<'bond' | 'users'>('bond')
 
   const canSendRequest = !bondData.activeBond && !bondData.outgoingRequest
@@ -63,10 +60,8 @@ function BondPage() {
   )
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <LiveBondsWatcher />
-      <NotificationPopover />
-      <ProfilePopover user={user} />
 
       <div className="w-full max-w-md pb-20 md:hidden">
         {mobileTab === 'bond' ? bondCard : availableUsersCard}
