@@ -2,7 +2,6 @@ import { useLiveQuery } from '@neon/realtime-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
-import { ProfilePopover } from '#/components/space/profile-popover'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
@@ -51,7 +50,6 @@ export const Route = createFileRoute('/notifications')({
 })
 
 function NotificationsPage() {
-  const { data: bondData } = useSuspenseQuery(spaceBondQueryOptions)
   const { data: sealedNotifications } = useSuspenseQuery(
     sealedNotificationsQueryOptions,
   )
@@ -73,9 +71,7 @@ function NotificationsPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <ProfilePopover user={bondData.user} />
-
+    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <div className="w-full max-w-lg">
         <Card>
           <CardHeader>
