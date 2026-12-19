@@ -57,9 +57,13 @@ export function MoodSelector({ initialMood }: { initialMood: string }) {
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex items-center gap-2">
+    <div className="flex items-center justify-center gap-2">
       <span className="text-sm text-muted-foreground">Your mood:</span>
-      <Select value={selectedMood} disabled={isUpdating} onValueChange={handleChange}>
+      <Select
+        value={selectedMood}
+        disabled={isUpdating}
+        onValueChange={handleChange}
+      >
         <SelectTrigger>
           <SelectValue />
         </SelectTrigger>

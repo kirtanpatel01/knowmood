@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="km-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366F1" />
-      <stop offset="55%" stop-color="#8B5CF6" />
-      <stop offset="100%" stop-color="#EC4899" />
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#km-bg)" />
-  <path
-    d="M32 47.5C32 47.5 15 37.2 15 25.5C15 20.25 19.25 16 24.5 16C27.6 16 30.35 17.5 32 19.8C33.65 17.5 36.4 16 39.5 16C44.75 16 49 20.25 49 25.5C49 37.2 32 47.5 32 47.5Z"
-    fill="#FFFFFF"
-    fill-opacity="0.95"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#ffffff" />
+  <g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left k stem -->
+    <path d="M 96 156 L 96 364" stroke="#131b2e" />
+    <!-- k loop sweeping into the bottom curve -->
+    <path d="M 96 312 C 110 260, 146 218, 178 218 C 204 218, 210 250, 186 274 C 166 294, 140 298, 118 292 C 148 312, 168 364, 208 364" stroke="#131b2e" />
+    <!-- Right m arch (navy) -->
+    <path d="M 314 276 C 328 232, 358 218, 386 226 C 412 234, 424 274, 424 364" stroke="#131b2e" />
+    <!-- Center coral ribbon connecting k to m -->
+    <path d="M 208 364 C 234 364, 240 318, 250 280 C 262 234, 290 218, 314 232 C 338 246, 344 300, 336 336 C 330 362, 312 370, 304 352 C 296 334, 300 298, 314 276" stroke="#ff6f59" />
+  </g>
 </svg>

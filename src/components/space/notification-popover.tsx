@@ -60,8 +60,7 @@ export function NotificationPopover() {
   }
 
   return (
-    <div className="fixed top-4 right-16 z-50">
-      <Popover>
+    <Popover>
         <div className="relative">
           <PopoverTrigger asChild>
             <Button variant="outline" size="icon" aria-label="Notifications">
@@ -151,7 +150,6 @@ export function NotificationPopover() {
             </Button>
           </div>
         </PopoverContent>
-      </Popover>
-    </div>
+    </Popover>
   )
 }

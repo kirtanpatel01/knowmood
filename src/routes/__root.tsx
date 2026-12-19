@@ -10,9 +10,12 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
-import { Logo } from '#/components/logo'
-import { ModeToggle } from '#/components/mode-toggle'
 import { ThemeProvider } from '#/components/theme-provider'
+import {
+  MobileBottomNav,
+  UniversalHeader,
+} from '#/components/universal-header'
+import { getSessionUser } from '#/lib/auth.functions'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
@@ -36,12 +39,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         title: 'KnowMood',
       },
+      {
+        name: 'theme-color',
+        content: '#09090b',
+      },
     ],
     links: [
       {
         rel: 'icon',
         type: 'image/svg+xml',
-        href: '/favicon.svg',
+        href: '/logo.svg',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo.svg',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.webmanifest',
       },
       {
         rel: 'stylesheet',
@@ -49,13 +64,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
+  loader: async () => {
+    const user = await getSessionUser()
+    return { user }
+  },
   shellComponent: RootDocument,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const { user } = Route.useLoaderData()
   const [realtimeClient, setRealtimeClient] = useState<ReturnType<
     typeof createRealtimeClient
   > | null>(null)
+
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {})
+    }
+  }, [])
 
   useEffect(() => {
     const url = import.meta.env.NEON_REALTIME_URL
@@ -70,11 +96,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
   const content = (
     <>
-      <div className="fixed top-4 left-4 z-50 flex items-center gap-2">
-        <Logo />
-        <ModeToggle />
-      </div>
+      <UniversalHeader user={user} />
       {children}
+      <MobileBottomNav user={user} />
     </>
   )
 
