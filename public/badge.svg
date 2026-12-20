@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left k stem -->
+    <path d="M 96 156 L 96 364" />
+    <!-- k loop sweeping into the bottom curve -->
+    <path d="M 96 312 C 110 260, 146 218, 178 218 C 204 218, 210 250, 186 274 C 166 294, 140 298, 118 292 C 148 312, 168 364, 208 364" />
+    <!-- Right m arch -->
+    <path d="M 314 276 C 328 232, 358 218, 386 226 C 412 234, 424 274, 424 364" />
+    <!-- Center ribbon connecting k to m -->
+    <path d="M 208 364 C 234 364, 240 318, 250 280 C 262 234, 290 218, 314 232 C 338 246, 344 300, 336 336 C 330 362, 312 370, 304 352 C 296 334, 300 298, 314 276" />
+  </g>
+</svg>

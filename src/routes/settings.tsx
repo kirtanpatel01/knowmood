@@ -15,7 +15,7 @@ import {
   submitFeedback,
 } from '#/lib/bond.functions'
 
-export const Route = createFileRoute('/profile')({
+export const Route = createFileRoute('/settings')({
   loader: async () => {
     const [user, bondData] = await Promise.all([
       getSessionUser(),
@@ -33,10 +33,10 @@ export const Route = createFileRoute('/profile')({
       throw redirect({ to: '/login' })
     }
   },
-  component: ProfilePage,
+  component: SettingsPage,
 })
 
-function ProfilePage() {
+function SettingsPage() {
   const { user, activeBond } = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
@@ -111,13 +111,14 @@ function ProfilePage() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md px-6 pt-20 pb-24 md:pb-8">
       <header className="mb-8">
-        <h1 className="text-xl font-semibold tracking-tight">Profile</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage your account details and session.
+          Manage your account, bond, notifications, and feedback.
         </p>
       </header>
 
       <section className="space-y-4">
+        <h2 className="text-base font-semibold">Profile</h2>
         {isEditing ? (
           <form onSubmit={handleSubmit}>
             <FieldGroup>
@@ -221,6 +222,7 @@ function ProfilePage() {
           </section>
         </>
       )}
+
       <Separator className="my-8" />
       <PushNotificationsToggle />
 

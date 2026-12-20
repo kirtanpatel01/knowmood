@@ -14,7 +14,7 @@ import { Route as BondRouteImport } from './routes/bond'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SpaceRouteImport } from './routes/space'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -44,9 +44,9 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -71,7 +71,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
-  '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/space': typeof SpaceRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -82,7 +82,7 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
-  '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/space': typeof SpaceRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -94,7 +94,7 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
-  '/profile': typeof ProfileRoute
+  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/space': typeof SpaceRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -107,7 +107,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/login'
     | '/notifications'
-    | '/profile'
+    | '/settings'
     | '/signup'
     | '/space'
     | '/api/auth/$'
@@ -118,7 +118,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/login'
     | '/notifications'
-    | '/profile'
+    | '/settings'
     | '/signup'
     | '/space'
     | '/api/auth/$'
@@ -129,7 +129,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/login'
     | '/notifications'
-    | '/profile'
+    | '/settings'
     | '/signup'
     | '/space'
     | '/api/auth/$'
@@ -141,7 +141,7 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
-  ProfileRoute: typeof ProfileRoute
+  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   SpaceRoute: typeof SpaceRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -184,11 +184,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -221,7 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
-  ProfileRoute: ProfileRoute,
+  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   SpaceRoute: SpaceRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

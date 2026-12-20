@@ -1,5 +1,5 @@
-const CACHE_NAME = 'knowmood-v1'
-const PRECACHE_URLS = ['/logo.svg', '/favicon.svg', '/manifest.webmanifest']
+const CACHE_NAME = 'knowmood-v2'
+const PRECACHE_URLS = ['/logo.svg', '/badge.svg', '/favicon.svg', '/manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -55,7 +55,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: '/logo.svg',
-      badge: '/logo.svg',
+      badge: '/badge.svg',
       data: { url: payload.url || '/space' },
     }),
   )

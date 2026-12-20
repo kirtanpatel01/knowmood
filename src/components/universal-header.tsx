@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Bell, History, Home, User } from 'lucide-react'
+import { Bell, History, Home, Settings } from 'lucide-react'
 import { Suspense } from 'react'
 import { Logo } from '#/components/logo'
 import { ModeToggle } from '#/components/mode-toggle'
@@ -52,8 +52,8 @@ export function UniversalHeader({ user }: { user: HeaderUser | null }) {
               </Link>
             </Button>
             <Button variant="outline" size="icon" asChild>
-              <Link to="/profile" aria-label="Profile">
-                <User />
+              <Link to="/settings" aria-label="Settings">
+                <Settings />
               </Link>
             </Button>
           </div>
@@ -99,8 +99,8 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
         asChild
         className="h-14 w-full rounded-none"
       >
-        <Link to="/profile" aria-label="Profile">
-          <User className="size-5" />
+        <Link to="/settings" aria-label="Settings">
+          <Settings className="size-5" />
         </Link>
       </Button>
     </nav>
