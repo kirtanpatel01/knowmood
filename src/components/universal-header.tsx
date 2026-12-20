@@ -64,7 +64,7 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-50 grid w-full grid-cols-2 border-t border-border bg-background md:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 grid w-full grid-cols-2 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <Button
         variant="ghost"
