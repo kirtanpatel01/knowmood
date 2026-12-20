@@ -8,7 +8,11 @@ import { Input } from '#/components/ui/input'
 import { Separator } from '#/components/ui/separator'
 import { authClient } from '#/lib/auth-client'
 import { getSessionUser, updateProfile } from '#/lib/auth.functions'
-import { breakBond, getSpaceBondData } from '#/lib/bond.functions'
+import {
+  breakBond,
+  getSpaceBondData,
+  submitFeedback,
+} from '#/lib/bond.functions'
 
 export const Route = createFileRoute('/profile')({
   loader: async () => {
@@ -44,6 +48,10 @@ function ProfilePage() {
   const [name, setName] = useState(user.name)
   const [username, setUsername] = useState(user.username ?? '')
   const [email, setEmail] = useState(user.email)
+  const [feedbackMessage, setFeedbackMessage] = useState('')
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false)
+  const [feedbackError, setFeedbackError] = useState<string | null>(null)
+  const [feedbackSent, setFeedbackSent] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -78,6 +86,24 @@ function ProfilePage() {
       setBondError(err instanceof Error ? err.message : 'Failed to break bond')
     } finally {
       setIsBreaking(false)
+    }
+  }
+
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setFeedbackError(null)
+    setFeedbackSent(false)
+    setIsSendingFeedback(true)
+    try {
+      await submitFeedback({ data: { message: feedbackMessage } })
+      setFeedbackMessage('')
+      setFeedbackSent(true)
+    } catch (err) {
+      setFeedbackError(
+        err instanceof Error ? err.message : 'Failed to send feedback',
+      )
+    } finally {
+      setIsSendingFeedback(false)
     }
   }
 
@@ -194,6 +220,43 @@ function ProfilePage() {
           </section>
         </>
       )}
+      <Separator className="my-8" />
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-semibold">Feedback</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Share a suggestion or report a bug.
+          </p>
+        </div>
+        <form onSubmit={handleFeedbackSubmit} className="space-y-3">
+          {feedbackError && (
+            <Alert variant="destructive">
+              <AlertDescription>{feedbackError}</AlertDescription>
+            </Alert>
+          )}
+          {feedbackSent && (
+            <Alert>
+              <AlertDescription>Thanks for your feedback!</AlertDescription>
+            </Alert>
+          )}
+          <Field>
+            <FieldLabel htmlFor="feedback-message" className="sr-only">
+              Feedback
+            </FieldLabel>
+            <textarea
+              id="feedback-message"
+              rows={3}
+              value={feedbackMessage}
+              onChange={(e) => setFeedbackMessage(e.target.value)}
+              placeholder="Write your feedback..."
+              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            />
+          </Field>
+          <Button type="submit" size="sm" disabled={isSendingFeedback}>
+            Send Feedback
+          </Button>
+        </form>
+      </section>
     </main>
   )
 }

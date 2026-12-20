@@ -41,3 +41,12 @@ export const moodHistory = pgTable('mood_history', {
   mood: text('mood').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
+
+export const feedback = pgTable('feedback', {
+  id: serial().primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  message: text('message').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})

@@ -3,7 +3,7 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { and, desc, eq, gte, lt, ne, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '#/db/index'
-import { bond, moodHistory, notification, user } from '#/db/schema'
+import { bond, feedback, moodHistory, notification, user } from '#/db/schema'
 import { auth } from '#/lib/auth'
 
 async function requireSession() {
@@ -371,3 +371,24 @@ export const getPartnerMoodHistory = createServerFn({ method: 'GET' }).handler(
     return { partner, history }
   },
 )
+
+export const submitFeedback = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      message: z
+        .string()
+        .trim()
+        .min(3, 'Feedback must be at least 3 characters')
+        .max(1000, 'Feedback must be at most 1000 characters'),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const currentUser = await requireSession()
+
+    await db.insert(feedback).values({
+      userId: currentUser.id,
+      message: data.message,
+    })
+
+    return { ok: true }
+  })
