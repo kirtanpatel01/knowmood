@@ -29,7 +29,7 @@ export const Route = createFileRoute('/bond')({
     return data
   },
   pendingComponent: () => (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-dvh items-center justify-center p-6">
       <Spinner />
     </main>
   ),
@@ -60,7 +60,7 @@ function BondPage() {
   )
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
+    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <LiveBondsWatcher />
 
       <div className="w-full max-w-md pb-20 md:hidden">

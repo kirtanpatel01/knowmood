@@ -86,7 +86,7 @@ function ProfilePage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
+    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <div className="flex w-full max-w-md flex-col gap-4">
         <Card>
           <CardHeader>

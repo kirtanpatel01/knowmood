@@ -42,7 +42,7 @@ export const Route = createFileRoute('/space')({
     return bondData
   },
   pendingComponent: () => (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-dvh items-center justify-center p-6">
       <Spinner />
     </main>
   ),
@@ -53,7 +53,7 @@ function SpacePage() {
   const { data: bondData } = useSuspenseQuery(spaceBondQueryOptions)
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
+    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <LiveBondsWatcher />
       {bondData.activeBond?.partner ? (
         <div className="grid w-full max-w-4xl grid-cols-1 items-center gap-6 md:grid-cols-[1.6fr_1fr]">

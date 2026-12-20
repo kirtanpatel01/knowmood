@@ -68,6 +68,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     const user = await getSessionUser()
     return { user }
   },
+  staleTime: 60_000,
   shellComponent: RootDocument,
 })
 

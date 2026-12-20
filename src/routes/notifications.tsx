@@ -42,7 +42,7 @@ export const Route = createFileRoute('/notifications')({
     }
   },
   pendingComponent: () => (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-dvh items-center justify-center p-6">
       <Spinner />
     </main>
   ),
@@ -71,7 +71,7 @@ function NotificationsPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
+    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
       <div className="w-full max-w-lg">
         <Card>
           <CardHeader>
