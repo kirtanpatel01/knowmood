@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '#/components/ui/alert'
@@ -41,6 +42,7 @@ function ProfilePage() {
   const { user, activeBond } = Route.useLoaderData()
   const router = useRouter()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [isEditing, setIsEditing] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isBreaking, setIsBreaking] = useState(false)
@@ -67,6 +69,7 @@ function ProfilePage() {
 
   const handleSignOut = async () => {
     await authClient.signOut()
+    queryClient.clear()
     await router.invalidate()
     await navigate({ to: '/login' })
   }

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import {
   createFileRoute,
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -76,6 +78,7 @@ function LoginPage() {
         return;
       }
 
+      queryClient.clear();
       await router.invalidate();
       await navigate({ to: "/space" });
     },
