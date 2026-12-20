@@ -3,5 +3,12 @@
   "name": "tanstack-start-app",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  "main": "@tanstack/react-start/server-entry",
+  "vars": {
+    "BETTER_AUTH_URL": "https://knowmood.kjpatel.workers.dev",
+    "NEON_BRANCH": "production",
+    "NEON_BRANCH_ID": "br-long-tooth-be2hmnd0",
+    "NEON_FUNCTION_HOST_SUFFIX": ".compute.c-9.us-east-2.aws.neon.tech",
+    "NEON_REALTIME_URL": "wss://ep-dry-sunset-beedpecz.rt.c-9.us-east-2.aws.neon.tech/"
+  }
 }

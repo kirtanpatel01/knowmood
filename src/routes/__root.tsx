@@ -84,14 +84,22 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    const url = import.meta.env.NEON_REALTIME_URL
-    if (!url) return
-    setRealtimeClient(
-      createRealtimeClient({
-        url,
-        parsers: { ...drizzleParsers },
-      }),
-    )
+    const rawUrl = import.meta.env.NEON_REALTIME_URL?.trim()
+    if (!rawUrl) return
+    const url = rawUrl
+      .replace(/^https:\/\//i, 'wss://')
+      .replace(/^http:\/\//i, 'ws://')
+    if (!/^wss?:\/\//i.test(url)) return
+    try {
+      setRealtimeClient(
+        createRealtimeClient({
+          url,
+          parsers: { ...drizzleParsers },
+        }),
+      )
+    } catch (err) {
+      console.error('Failed to initialize realtime client:', err)
+    }
   }, [])
 
   const content = (
