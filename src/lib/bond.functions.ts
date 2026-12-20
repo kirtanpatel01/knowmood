@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { and, eq, ne, or } from 'drizzle-orm'
+import { and, desc, eq, gte, lt, ne, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '#/db/index'
-import { bond, notification, user } from '#/db/schema'
+import { bond, moodHistory, notification, user } from '#/db/schema'
 import { auth } from '#/lib/auth'
 
 async function requireSession() {
@@ -271,6 +271,13 @@ export const updateMood = createServerFn({ method: 'POST' })
       .set({ mood: data.mood, updatedAt: new Date() })
       .where(eq(user.id, currentUser.id))
 
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    await db.delete(moodHistory).where(lt(moodHistory.createdAt, cutoff))
+    await db.insert(moodHistory).values({
+      userId: currentUser.id,
+      mood: data.mood,
+    })
+
     const [activeBond] = await db
       .select()
       .from(bond)
@@ -307,5 +314,60 @@ export const markNotificationsRead = createServerFn({ method: 'POST' }).handler(
       .where(and(eq(notification.userId, currentUser.id), eq(notification.read, false)))
 
     return { ok: true }
+  },
+)
+
+export const getPartnerMoodHistory = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const currentUser = await requireSession()
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000)
+
+    await db.delete(moodHistory).where(lt(moodHistory.createdAt, cutoff))
+
+    const [activeBond] = await db
+      .select()
+      .from(bond)
+      .where(
+        and(
+          eq(bond.status, 'accepted'),
+          or(eq(bond.requesterId, currentUser.id), eq(bond.receiverId, currentUser.id)),
+        ),
+      )
+
+    if (!activeBond) {
+      return { partner: null, history: [] }
+    }
+
+    const partnerId =
+      activeBond.requesterId === currentUser.id
+        ? activeBond.receiverId
+        : activeBond.requesterId
+
+    const [partner] = await db
+      .select({
+        id: user.id,
+        name: user.name,
+        username: user.username,
+      })
+      .from(user)
+      .where(eq(user.id, partnerId))
+
+    if (!partner) {
+      return { partner: null, history: [] }
+    }
+
+    const history = await db
+      .select({
+        id: moodHistory.id,
+        mood: moodHistory.mood,
+        createdAt: moodHistory.createdAt,
+      })
+      .from(moodHistory)
+      .where(
+        and(eq(moodHistory.userId, partnerId), gte(moodHistory.createdAt, cutoff)),
+      )
+      .orderBy(desc(moodHistory.createdAt))
+
+    return { partner, history }
   },
 )
