@@ -3,13 +3,6 @@ import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Button } from '#/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '#/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { Separator } from '#/components/ui/separator'
@@ -89,127 +82,118 @@ function ProfilePage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
-      <div className="flex w-full max-w-md flex-col gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Profile</CardTitle>
-            <CardDescription>
-              Manage your account details and session.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isEditing ? (
-              <form onSubmit={handleSubmit}>
-                <FieldGroup>
-                  {error && (
-                    <Alert variant="destructive">
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
-                  <Field>
-                    <FieldLabel htmlFor="profile-name">Name</FieldLabel>
-                    <Input
-                      id="profile-name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="profile-username">Username</FieldLabel>
-                    <Input
-                      id="profile-username"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="profile-email">Email</FieldLabel>
-                    <Input
-                      id="profile-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </Field>
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={isSaving}>
-                      Save
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setIsEditing(false)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </FieldGroup>
-              </form>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-1 text-sm">
-                  <p className="font-medium">{user.name}</p>
-                  <p className="text-muted-foreground">
-                    @{user.username ?? '—'}
-                  </p>
-                  <p className="text-muted-foreground">{user.email}</p>
-                </div>
-                <Separator />
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setError(null)
-                      setName(user.name)
-                      setUsername(user.username ?? '')
-                      setEmail(user.email)
-                      setIsEditing(true)
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={handleSignOut}
-                  >
-                    Sign out
-                  </Button>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+    <main className="mx-auto min-h-dvh w-full max-w-md px-6 pt-20 pb-24 md:pb-8">
+      <header className="mb-8">
+        <h1 className="text-xl font-semibold tracking-tight">Profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Manage your account details and session.
+        </p>
+      </header>
 
-        {activeBond?.partner && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Active Bond</CardTitle>
-              <CardDescription>
-                Bonded with {activeBond.partner.name} (@{activeBond.partner.username ?? '—'})
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {bondError && (
+      <section className="space-y-4">
+        {isEditing ? (
+          <form onSubmit={handleSubmit}>
+            <FieldGroup>
+              {error && (
                 <Alert variant="destructive">
-                  <AlertDescription>{bondError}</AlertDescription>
+                  <AlertDescription>{error}</AlertDescription>
                 </Alert>
               )}
+              <Field>
+                <FieldLabel htmlFor="profile-name">Name</FieldLabel>
+                <Input
+                  id="profile-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="profile-username">Username</FieldLabel>
+                <Input
+                  id="profile-username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="profile-email">Email</FieldLabel>
+                <Input
+                  id="profile-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field>
+              <div className="flex gap-2">
+                <Button type="submit" size="sm" disabled={isSaving}>
+                  Save
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsEditing(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </FieldGroup>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-1 text-sm">
+              <p className="text-base font-medium">{user.name}</p>
+              <p className="text-muted-foreground">@{user.username ?? '—'}</p>
+              <p className="text-muted-foreground">{user.email}</p>
+            </div>
+            <div className="flex gap-2">
               <Button
                 size="sm"
-                variant="destructive"
-                disabled={isBreaking}
-                onClick={handleBreakBond}
+                variant="outline"
+                onClick={() => {
+                  setError(null)
+                  setName(user.name)
+                  setUsername(user.username ?? '')
+                  setEmail(user.email)
+                  setIsEditing(true)
+                }}
               >
-                Break Bond
+                Edit
               </Button>
-            </CardContent>
-          </Card>
+              <Button size="sm" variant="destructive" onClick={handleSignOut}>
+                Sign out
+              </Button>
+            </div>
+          </div>
         )}
-      </div>
+      </section>
+
+      {activeBond?.partner && (
+        <>
+          <Separator className="my-8" />
+          <section className="space-y-3">
+            <div>
+              <h2 className="text-base font-semibold">Active Bond</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Bonded with {activeBond.partner.name} (@{activeBond.partner.username ?? '—'})
+              </p>
+            </div>
+            {bondError && (
+              <Alert variant="destructive">
+                <AlertDescription>{bondError}</AlertDescription>
+              </Alert>
+            )}
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={isBreaking}
+              onClick={handleBreakBond}
+            >
+              Break Bond
+            </Button>
+          </section>
+        </>
+      )}
     </main>
   )
 }

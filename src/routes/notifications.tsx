@@ -5,14 +5,11 @@ import { useCallback, useState } from 'react'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '#/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '#/components/ui/empty'
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '#/components/ui/empty'
 import {
   Item,
   ItemActions,
@@ -21,7 +18,6 @@ import {
   ItemGroup,
   ItemTitle,
 } from '#/components/ui/item'
-import { ScrollArea } from '#/components/ui/scroll-area'
 import { Spinner } from '#/components/ui/spinner'
 import { markNotificationsRead } from '#/lib/bond.functions'
 import {
@@ -71,69 +67,57 @@ function NotificationsPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
-      <div className="w-full max-w-lg">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <CardTitle>Notifications</CardTitle>
-                <CardDescription>
-                  Bond requests and mood updates in realtime
-                </CardDescription>
-              </div>
-              {unreadCount > 0 && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={isMarking}
-                  onClick={handleMarkAllRead}
-                >
-                  Mark all read
-                </Button>
+    <main className="mx-auto min-h-dvh w-full max-w-lg px-6 pt-20 pb-24 md:pb-8">
+      <header className="mb-6 flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Notifications</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Bond requests and mood updates in realtime
+          </p>
+        </div>
+        {unreadCount > 0 && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isMarking}
+            onClick={handleMarkAllRead}
+          >
+            Mark all read
+          </Button>
+        )}
+      </header>
+
+      {items.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>No notifications</EmptyTitle>
+            <EmptyDescription>You&apos;re all caught up.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ItemGroup>
+          {items.map((n) => (
+            <Item key={n.id} variant="outline">
+              <ItemContent>
+                <ItemTitle>{n.message}</ItemTitle>
+                <ItemDescription>
+                  {new Date(n.created_at).toLocaleString()}
+                </ItemDescription>
+              </ItemContent>
+              {!n.read && (
+                <ItemActions>
+                  <Badge variant="secondary">New</Badge>
+                </ItemActions>
               )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="h-96">
-              <ScrollArea>
-                {items.length === 0 ? (
-                  <Empty>
-                    <EmptyHeader>
-                      <EmptyTitle>No notifications</EmptyTitle>
-                      <EmptyDescription>
-                        You&apos;re all caught up.
-                      </EmptyDescription>
-                    </EmptyHeader>
-                  </Empty>
-                ) : (
-                  <ItemGroup>
-                    {items.map((n) => (
-                      <Item key={n.id} variant="outline">
-                        <ItemContent>
-                          <ItemTitle>{n.message}</ItemTitle>
-                          <ItemDescription>
-                            {new Date(n.created_at).toLocaleString()}
-                          </ItemDescription>
-                        </ItemContent>
-                        {!n.read && (
-                          <ItemActions>
-                            <Badge variant="secondary">New</Badge>
-                          </ItemActions>
-                        )}
-                      </Item>
-                    ))}
-                  </ItemGroup>
-                )}
-              </ScrollArea>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button variant="outline" asChild>
-              <Link to="/space">Back to Space</Link>
-            </Button>
-          </CardFooter>
-        </Card>
+            </Item>
+          ))}
+        </ItemGroup>
+      )}
+
+      <div className="mt-6">
+        <Button variant="outline" size="sm" asChild>
+          <Link to="/space">Back to Space</Link>
+        </Button>
       </div>
     </main>
   )
