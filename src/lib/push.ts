@@ -14,7 +14,7 @@ function getVapidConfig() {
 
 export async function sendPushToUser(
   userId: string,
-  payload: { title: string; body: string; url?: string },
+  payload: { title: string; body: string; url?: string; icon?: string },
 ) {
   const vapid = getVapidConfig()
   if (!vapid) return
