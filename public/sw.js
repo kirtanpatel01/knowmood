@@ -1,5 +1,5 @@
 const CACHE_NAME = 'knowmood-v1'
-const PRECACHE_URLS = ['/favicon.svg', '/manifest.webmanifest']
+const PRECACHE_URLS = ['/logo.svg', '/favicon.svg', '/manifest.webmanifest']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,7 +28,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // Network-first for same-origin requests, falling back to cache offline
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -39,5 +38,46 @@ self.addEventListener('fetch', (event) => {
         return response
       })
       .catch(() => caches.match(request)),
+  )
+})
+
+self.addEventListener('push', (event) => {
+  let payload = { title: 'KnowMood', body: 'You have a new update.', url: '/space' }
+  if (event.data) {
+    try {
+      payload = { ...payload, ...event.data.json() }
+    } catch {
+      payload.body = event.data.text()
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/logo.svg',
+      badge: '/logo.svg',
+      data: { url: payload.url || '/space' },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetUrl = event.notification.data?.url || '/space'
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            client.navigate(targetUrl)
+            return client.focus()
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl)
+        }
+      }),
   )
 })

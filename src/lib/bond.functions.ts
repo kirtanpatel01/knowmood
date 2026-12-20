@@ -3,8 +3,9 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { and, desc, eq, gte, lt, ne, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '#/db/index'
-import { bond, feedback, moodHistory, notification, user } from '#/db/schema'
+import { bond, feedback, moodHistory, notification, pushSubscription, user } from '#/db/schema'
 import { auth } from '#/lib/auth'
+import { sendPushToUser } from '#/lib/push'
 
 async function requireSession() {
   const headers = getRequestHeaders()
@@ -294,11 +295,21 @@ export const updateMood = createServerFn({ method: 'POST' })
           ? activeBond.receiverId
           : activeBond.requesterId
       const formatted = data.mood.charAt(0).toUpperCase() + data.mood.slice(1)
+      const message = `${currentUser.name} is now feeling ${formatted}`
       await db.insert(notification).values({
         userId: partnerId,
         type: 'mood_changed',
-        message: `${currentUser.name} is now feeling ${formatted}`,
+        message,
       })
+      try {
+        await sendPushToUser(partnerId, {
+          title: 'KnowMood',
+          body: message,
+          url: '/space',
+        })
+      } catch (err) {
+        console.error('Push notification failed:', err)
+      }
     }
 
     return { ok: true }
@@ -389,6 +400,62 @@ export const submitFeedback = createServerFn({ method: 'POST' })
       userId: currentUser.id,
       message: data.message,
     })
+
+    return { ok: true }
+  })
+
+export const getVapidPublicKey = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    return process.env.VAPID_PUBLIC_KEY?.trim() ?? null
+  },
+)
+
+export const savePushSubscription = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      endpoint: z.string().url(),
+      keys: z.object({
+        p256dh: z.string().min(1),
+        auth: z.string().min(1),
+      }),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const currentUser = await requireSession()
+
+    await db
+      .insert(pushSubscription)
+      .values({
+        userId: currentUser.id,
+        endpoint: data.endpoint,
+        p256dh: data.keys.p256dh,
+        auth: data.keys.auth,
+      })
+      .onConflictDoUpdate({
+        target: pushSubscription.endpoint,
+        set: {
+          userId: currentUser.id,
+          p256dh: data.keys.p256dh,
+          auth: data.keys.auth,
+        },
+      })
+
+    return { ok: true }
+  })
+
+export const deletePushSubscription = createServerFn({ method: 'POST' })
+  .validator(z.object({ endpoint: z.string().url() }))
+  .handler(async ({ data }) => {
+    const currentUser = await requireSession()
+
+    await db
+      .delete(pushSubscription)
+      .where(
+        and(
+          eq(pushSubscription.userId, currentUser.id),
+          eq(pushSubscription.endpoint, data.endpoint),
+        ),
+      )
 
     return { ok: true }
   })

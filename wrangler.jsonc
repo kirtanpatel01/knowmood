@@ -9,6 +9,8 @@
     "NEON_BRANCH": "production",
     "NEON_BRANCH_ID": "br-long-tooth-be2hmnd0",
     "NEON_FUNCTION_HOST_SUFFIX": ".compute.c-9.us-east-2.aws.neon.tech",
-    "NEON_REALTIME_URL": "wss://ep-dry-sunset-beedpecz.rt.c-9.us-east-2.aws.neon.tech/"
+    "NEON_REALTIME_URL": "wss://ep-dry-sunset-beedpecz.rt.c-9.us-east-2.aws.neon.tech/",
+    "VAPID_PUBLIC_KEY": "BIUVpeOP3lFgGk4nyBC0ZzHuYgUQCWTzsYFXUIoomRvxXAZRbsNuuXSIyvpqVukrxse3Mlz1l8qM5BpAD6LgSHI",
+    "VAPID_SUBJECT": "mailto:noreply@knowmood.app"
   }
 }

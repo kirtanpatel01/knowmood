@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { PushNotificationsToggle } from '#/components/push-notifications-toggle'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Button } from '#/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '#/components/ui/field'
@@ -220,6 +221,9 @@ function ProfilePage() {
           </section>
         </>
       )}
+      <Separator className="my-8" />
+      <PushNotificationsToggle />
+
       <Separator className="my-8" />
       <section className="space-y-3">
         <div>
