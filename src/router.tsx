@@ -13,8 +13,9 @@ export function getRouter() {
     context,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    defaultPreloadStaleTime: 0,
-    defaultPendingMs: 0,
+    defaultPreloadStaleTime: 30_000,
+    defaultPendingMs: 250,
+    defaultPendingMinMs: 200,
   })
 
   setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient })

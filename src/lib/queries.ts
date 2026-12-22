@@ -9,7 +9,7 @@ import {
 export const spaceBondQueryOptions = queryOptions({
   queryKey: ['space-bond'],
   queryFn: () => getSpaceBondData(),
-  staleTime: 30_000,
+  staleTime: 5 * 60_000,
 })
 
 export const sealedNotificationsQueryOptions = queryOptions({
