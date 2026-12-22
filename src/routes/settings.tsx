@@ -113,7 +113,7 @@ function SettingsPage() {
 
   return (
     <PageContainer>
-      <section className="space-y-3">
+      <section className="space-y-3 px-4">
         <h2 className="text-base font-semibold">Profile</h2>
         {isEditing ? (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -208,7 +208,7 @@ function SettingsPage() {
       {activeBond?.partner && (
         <>
           <Separator className="my-4" />
-          <section className="space-y-3">
+          <section className="space-y-3 px-4">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold">Active Bond</h2>
@@ -240,7 +240,7 @@ function SettingsPage() {
       <PushNotificationsToggle />
 
       <Separator className="my-4" />
-      <section className="space-y-3">
+      <section className="space-y-3 px-4">
         <div>
           <h2 className="text-base font-semibold">Feedback</h2>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -1,4 +1,6 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useRouter } from '@tanstack/react-router'
+import { RefreshCw } from 'lucide-react'
+import { useState } from 'react'
 import { PageContainer } from '#/components/page-container'
 import { MoodIcon } from '#/components/space/mood'
 import { Button } from '#/components/ui/button'
@@ -48,10 +50,21 @@ function formatClockTime(dateInput: string | Date) {
 
 function HistoryPage() {
   const { partner, history } = Route.useLoaderData()
+  const router = useRouter()
+  const [isRefreshing, setIsRefreshing] = useState(false)
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true)
+    try {
+      await router.invalidate()
+    } finally {
+      setIsRefreshing(false)
+    }
+  }
 
   if (!partner) {
     return (
-      <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pb-6">
+      <PageContainer className="flex min-h-dvh items-center justify-center px-4">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>No bond yet</EmptyTitle>
@@ -65,60 +78,86 @@ function HistoryPage() {
             </Button>
           </EmptyContent>
         </Empty>
-      </main>
+      </PageContainer>
     )
   }
 
   return (
-    <PageContainer>
-      <header className="mb-8">
-        <h1 className="text-xl font-semibold tracking-tight">
-          {partner.name}&apos;s Mood History
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          @{partner.username ?? '—'} · Last 24 hours
-        </p>
+    <PageContainer className="flex h-dvh flex-col overflow-hidden">
+      <header className="mb-4 flex shrink-0 items-start justify-between gap-3 px-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">
+            {partner.name}&apos;s Mood History
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            @{partner.username ?? '—'} · Last 24 hours
+          </p>
+        </div>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          aria-label="Refresh mood history"
+          disabled={isRefreshing}
+          onClick={handleRefresh}
+        >
+          {isRefreshing ? (
+            <Spinner className="size-4" />
+          ) : (
+            <RefreshCw className="size-4" />
+          )}
+        </Button>
       </header>
 
-      {history.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>No mood changes yet</EmptyTitle>
-            <EmptyDescription>
-              Mood updates from the last 24 hours will appear here.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ol className="relative space-y-6 border-l border-rose-500/30 pl-6">
-          {history.map((entry, idx) => {
-            const label =
-              entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)
-            return (
-              <li key={entry.id} className="relative">
-                <span
-                  className={`absolute -left-[37px] flex size-6 items-center justify-center rounded-full border border-rose-500/30 bg-background text-rose-500 [&_svg]:size-3.5 ${
-                    idx === 0 ? 'ring-2 ring-rose-500/30' : ''
-                  }`}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {history.length === 0 ? (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>No mood changes yet</EmptyTitle>
+              <EmptyDescription>
+                Mood updates from the last 24 hours will appear here.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <ul className="divide-y divide-border">
+            {history.map((entry) => {
+              const label =
+                entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)
+              const moodColor =
+                entry.mood === 'happy'
+                  ? 'text-emerald-500'
+                  : entry.mood === 'sad'
+                    ? 'text-sky-500'
+                    : entry.mood === 'angry'
+                      ? 'text-rose-500'
+                      : 'text-amber-500'
+              return (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3"
                 >
-                  <MoodIcon mood={entry.mood} />
-                </span>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium leading-none">{label}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {formatClockTime(entry.createdAt)}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`flex size-9 shrink-0 items-center justify-center rounded-full bg-muted [&_svg]:size-4 ${moodColor}`}
+                    >
+                      <MoodIcon mood={entry.mood} />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium leading-none">{label}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatClockTime(entry.createdAt)}
+                      </p>
+                    </div>
                   </div>
                   <span className="text-xs text-muted-foreground">
                     {formatRelativeTime(entry.createdAt)}
                   </span>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
     </PageContainer>
   )
 }

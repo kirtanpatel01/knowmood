@@ -33,7 +33,7 @@ function NotificationFallback() {
 
 export function UniversalHeader({ user }: { user: HeaderUser | null }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-2 bg-background">
+    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-2 bg-background border-b border-border/60">
       <div className="flex items-center gap-2">
         <Logo />
         <div className="hidden md:block">
@@ -101,7 +101,7 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed right-0 bottom-0 left-0 z-50 grid w-full grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 grid w-full grid-cols-4 border-t border-muted/60 bg-background pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {MOBILE_NAV_ITEMS.map(({ to, label, Icon, ActiveIcon }) => (
         <Button
@@ -109,7 +109,7 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
           variant="ghost"
           size="icon"
           asChild
-          className="h-10 w-full rounded-none text-muted-foreground"
+          className="h-10 border-none w-full rounded-none text-muted-foreground"
         >
           <Link
             to={to}
@@ -118,7 +118,7 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
           >
             {({ isActive }) =>
               isActive ? (
-                <ActiveIcon className="size-5" fill="black" />
+                <ActiveIcon className="size-5 fill-foreground" />
               ) : (
                 <Icon className="size-5" />
               )

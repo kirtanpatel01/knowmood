@@ -70,7 +70,7 @@ export function NotificationPopover() {
           </PopoverTrigger>
           {unreadCount > 0 && (
             <span className="pointer-events-none absolute -top-1.5 -right-1.5">
-              <Badge>{unreadCount}</Badge>
+              <Badge className='w-4 h-4 p-0'>{unreadCount}</Badge>
             </span>
           )}
         </div>
