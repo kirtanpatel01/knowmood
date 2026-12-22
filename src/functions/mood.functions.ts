@@ -58,13 +58,10 @@ export const updateMood = createServerFn({ method: 'POST' })
       })
       try {
         const moodIcons: Record<string, string> = {
-          happy:
-            'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f604.png',
-          sad: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f622.png',
-          angry:
-            'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f621.png',
-          bored:
-            'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f971.png',
+          happy: '/moods/happy.png',
+          sad: '/moods/sad.png',
+          angry: '/moods/angry.png',
+          bored: '/moods/bored.png',
         }
         await sendPushToUser(partnerId, {
           title: 'KnowMood',

@@ -123,23 +123,13 @@ function HistoryPage() {
             {history.map((entry) => {
               const label =
                 entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)
-              const moodColor =
-                entry.mood === 'happy'
-                  ? 'text-emerald-500'
-                  : entry.mood === 'sad'
-                    ? 'text-sky-500'
-                    : entry.mood === 'angry'
-                      ? 'text-rose-500'
-                      : 'text-amber-500'
               return (
                 <li
                   key={entry.id}
                   className="flex items-center justify-between gap-3 px-4 py-3"
                 >
                   <div className="flex items-center gap-3">
-                    <span
-                      className={`flex size-9 shrink-0 items-center justify-center rounded-full bg-muted [&_svg]:size-4 ${moodColor}`}
-                    >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
                       <MoodIcon mood={entry.mood} />
                     </span>
                     <div>
