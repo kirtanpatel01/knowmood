@@ -1,10 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
-import { getSpaceBondData } from '#/lib/bond.functions'
+import { getSpaceBondData } from '#/functions/bond.functions'
 import {
   getSealedBondsQuery,
   getSealedNotificationsQuery,
   getSealedPartnerMoodQuery,
-} from '#/lib/realtime.functions'
+} from '#/functions/realtime.functions'
 
 export const spaceBondQueryOptions = queryOptions({
   queryKey: ['space-bond'],

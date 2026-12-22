@@ -17,7 +17,7 @@ import {
   EmptyTitle,
 } from '#/components/ui/empty'
 import { ScrollArea } from '#/components/ui/scroll-area'
-import { sendBondRequest } from '#/lib/bond.functions'
+import { sendBondRequest } from '#/functions/bond.functions'
 
 export function AvailableUsersCard({
   users,

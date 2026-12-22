@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from '#/components/ui/card'
 import { sealedPartnerMoodQueryOptions } from '#/lib/queries'
-import { getSealedPartnerMoodQuery } from '#/lib/realtime.functions'
+import { getSealedPartnerMoodQuery } from '#/functions/realtime.functions'
 
 export function BondedCard({
   partner,

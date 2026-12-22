@@ -15,12 +15,13 @@ import {
   MobileBottomNav,
   UniversalHeader,
 } from '#/components/universal-header'
-import { getSessionUser } from '#/lib/auth.functions'
+import { getSessionUser } from '#/functions/auth.functions'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { Agentation } from "agentation";
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -135,6 +136,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             TanStackQueryDevtools,
           ]}
         />
+        {process.env.NODE_ENV === "development" && <Agentation />}
         <Scripts />
       </body>
     </html>

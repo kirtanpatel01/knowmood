@@ -17,7 +17,7 @@ import {
   EmptyTitle,
 } from '#/components/ui/empty'
 import { Separator } from '#/components/ui/separator'
-import { breakBond, cancelBondRequest, respondToBondRequest } from '#/lib/bond.functions'
+import { breakBond, cancelBondRequest, respondToBondRequest } from '#/functions/bond.functions'
 
 export function BondCard({
   activeBond,

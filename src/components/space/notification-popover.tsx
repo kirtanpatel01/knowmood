@@ -8,9 +8,9 @@ import { Button } from '#/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '#/components/ui/popover'
 import { ScrollArea } from '#/components/ui/scroll-area'
 import { Separator } from '#/components/ui/separator'
-import { markNotificationsRead } from '#/lib/bond.functions'
+import { markNotificationsRead } from '#/functions/bond.functions'
 import { sealedNotificationsQueryOptions } from '#/lib/queries'
-import { getSealedNotificationsQuery } from '#/lib/realtime.functions'
+import { getSealedNotificationsQuery } from '#/functions/realtime.functions'
 
 function formatRelativeTime(dateInput: string | Date) {
   const diffMs = Date.now() - new Date(dateInput).getTime()
@@ -36,6 +36,7 @@ function renderMessageWithUsername(message: string) {
 
 export function NotificationPopover() {
   const { data: sealedQuery } = useSuspenseQuery(sealedNotificationsQueryOptions)
+  const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const [isMarking, setIsMarking] = useState(false)
 
@@ -60,10 +61,10 @@ export function NotificationPopover() {
   }
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
         <div className="relative">
           <PopoverTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Notifications">
+            <Button variant="outline" size="icon-sm" aria-label="Notifications">
               <Bell />
             </Button>
           </PopoverTrigger>
@@ -107,24 +108,45 @@ export function NotificationPopover() {
                 </p>
               ) : (
                 <div className="divide-y divide-border">
-                  {items.slice(0, 20).map((n) => (
-                    <div
-                      key={n.id}
-                      className="flex items-start gap-3 px-4 py-3"
-                    >
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <p className="text-sm leading-snug">
-                          {renderMessageWithUsername(n.message)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatRelativeTime(n.created_at)}
-                        </p>
+                  {items.slice(0, 20).map((n) => {
+                    const content = (
+                      <>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-sm leading-snug">
+                            {renderMessageWithUsername(n.message)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {formatRelativeTime(n.created_at)}
+                          </p>
+                        </div>
+                        {!n.read && (
+                          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-500" />
+                        )}
+                      </>
+                    )
+
+                    if (n.type.startsWith('bond_')) {
+                      return (
+                        <Link
+                          key={n.id}
+                          to="/bond"
+                          onClick={() => setOpen(false)}
+                          className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/60"
+                        >
+                          {content}
+                        </Link>
+                      )
+                    }
+
+                    return (
+                      <div
+                        key={n.id}
+                        className="flex items-start gap-3 px-4 py-3"
+                      >
+                        {content}
                       </div>
-                      {!n.read && (
-                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-500" />
-                      )}
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </ScrollArea>

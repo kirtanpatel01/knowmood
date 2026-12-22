@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { PageContainer } from '#/components/page-container'
 import { MoodIcon } from '#/components/space/mood'
 import { Button } from '#/components/ui/button'
 import {
@@ -9,8 +10,8 @@ import {
   EmptyTitle,
 } from '#/components/ui/empty'
 import { Spinner } from '#/components/ui/spinner'
-import { getSessionUser } from '#/lib/auth.functions'
-import { getPartnerMoodHistory } from '#/lib/bond.functions'
+import { getSessionUser } from '#/functions/auth.functions'
+import { getPartnerMoodHistory } from '#/functions/bond.functions'
 
 export const Route = createFileRoute('/history')({
   beforeLoad: async () => {
@@ -69,7 +70,7 @@ function HistoryPage() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md px-6 pt-20 pb-24 md:pb-8">
+    <PageContainer>
       <header className="mb-8">
         <h1 className="text-xl font-semibold tracking-tight">
           {partner.name}&apos;s Mood History
@@ -118,6 +119,6 @@ function HistoryPage() {
           })}
         </ol>
       )}
-    </main>
+    </PageContainer>
   )
 }

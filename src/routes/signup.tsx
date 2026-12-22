@@ -32,7 +32,7 @@ import {
   InputGroupInput,
 } from "#/components/ui/input-group";
 import { authClient } from "#/lib/auth-client";
-import { getSessionUser } from "#/lib/auth.functions";
+import { getSessionUser } from "#/functions/auth.functions";
 
 const signupSchema = z
   .object({

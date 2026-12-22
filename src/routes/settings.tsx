@@ -2,19 +2,21 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { AvatarUpload } from '#/components/avatar-upload'
+import { PageContainer } from '#/components/page-container'
 import { PushNotificationsToggle } from '#/components/push-notifications-toggle'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Button } from '#/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
 import { Separator } from '#/components/ui/separator'
+import { Spinner } from '#/components/ui/spinner'
 import { authClient } from '#/lib/auth-client'
-import { getSessionUser, updateProfile } from '#/lib/auth.functions'
+import { getSessionUser, updateProfile } from '#/functions/auth.functions'
 import {
   breakBond,
   getSpaceBondData,
   submitFeedback,
-} from '#/lib/bond.functions'
+} from '#/functions/bond.functions'
 
 export const Route = createFileRoute('/settings')({
   loader: async () => {
@@ -110,19 +112,12 @@ function SettingsPage() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md px-6 pt-20 pb-24 md:pb-8">
-      <header className="mb-8">
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your account, bond, notifications, and feedback.
-        </p>
-      </header>
-
-      <section className="space-y-4">
+    <PageContainer>
+      <section className="space-y-3">
         <h2 className="text-base font-semibold">Profile</h2>
-        <AvatarUpload userName={user.name} initialImageUrl={user.image} />
         {isEditing ? (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <AvatarUpload userName={user.name} initialImageUrl={user.image} />
             <FieldGroup>
               {error && (
                 <Alert variant="destructive">
@@ -156,6 +151,7 @@ function SettingsPage() {
               </Field>
               <div className="flex gap-2">
                 <Button type="submit" size="sm" disabled={isSaving}>
+                  {isSaving && <Spinner className="size-3.5" />}
                   Save
                 </Button>
                 <Button
@@ -170,13 +166,24 @@ function SettingsPage() {
             </FieldGroup>
           </form>
         ) : (
-          <div className="space-y-4">
-            <div className="space-y-1 text-sm">
-              <p className="text-base font-medium">{user.name}</p>
-              <p className="text-muted-foreground">@{user.username ?? '—'}</p>
-              <p className="text-muted-foreground">{user.email}</p>
+          <div className="flex items-end justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <AvatarUpload
+                userName={user.name}
+                initialImageUrl={user.image}
+                showUploadControls={false}
+              />
+              <div className="min-w-0 space-y-0.5 text-sm">
+                <div className="flex items-baseline gap-2">
+                  <p className="truncate text-base font-medium">{user.name}</p>
+                  <p className="truncate text-muted-foreground">
+                    @{user.username ?? '—'}
+                  </p>
+                </div>
+                <p className="truncate text-muted-foreground">{user.email}</p>
+              </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <Button
                 size="sm"
                 variant="outline"
@@ -200,35 +207,39 @@ function SettingsPage() {
 
       {activeBond?.partner && (
         <>
-          <Separator className="my-8" />
+          <Separator className="my-4" />
           <section className="space-y-3">
-            <div>
-              <h2 className="text-base font-semibold">Active Bond</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Bonded with {activeBond.partner.name} (@{activeBond.partner.username ?? '—'})
-              </p>
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold">Active Bond</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Bonded with {activeBond.partner.name} (@{activeBond.partner.username ?? '—'})
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="destructive"
+                className="shrink-0"
+                disabled={isBreaking}
+                onClick={handleBreakBond}
+              >
+                {isBreaking && <Spinner className="size-3.5" />}
+                Break Bond
+              </Button>
             </div>
             {bondError && (
               <Alert variant="destructive">
                 <AlertDescription>{bondError}</AlertDescription>
               </Alert>
             )}
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={isBreaking}
-              onClick={handleBreakBond}
-            >
-              Break Bond
-            </Button>
           </section>
         </>
       )}
 
-      <Separator className="my-8" />
+      <Separator className="my-4" />
       <PushNotificationsToggle />
 
-      <Separator className="my-8" />
+      <Separator className="my-4" />
       <section className="space-y-3">
         <div>
           <h2 className="text-base font-semibold">Feedback</h2>
@@ -261,10 +272,11 @@ function SettingsPage() {
             />
           </Field>
           <Button type="submit" size="sm" disabled={isSendingFeedback}>
+            {isSendingFeedback && <Spinner className="size-3.5" />}
             Send Feedback
           </Button>
         </form>
       </section>
-    </main>
+    </PageContainer>
   )
 }

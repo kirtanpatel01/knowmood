@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef, useState } from 'react'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import { Button } from '#/components/ui/button'
+import { Spinner } from '#/components/ui/spinner'
 import {
   getAvatarUploadUrl,
   getMyAvatarUrl,
   saveUserAvatar,
-} from '#/lib/avatar.functions'
+} from '#/functions/avatar.functions'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 const MAX_BYTES = 10 * 1024 * 1024 // 10 MB
+const MY_AVATAR_QUERY_KEY = ['my-avatar'] as const
 
 function getInitials(name: string) {
   return name
@@ -23,36 +26,30 @@ function getInitials(name: string) {
 type AvatarUploadProps = {
   userName: string
   initialImageUrl?: string | null
+  showUploadControls?: boolean
 }
 
-export function AvatarUpload({ userName, initialImageUrl }: AvatarUploadProps) {
+export function AvatarUpload({
+  userName,
+  initialImageUrl,
+  showUploadControls = true,
+}: AvatarUploadProps) {
+  const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(
-    initialImageUrl?.startsWith('http') ? initialImageUrl : null,
-  )
   const [status, setStatus] = useState<'idle' | 'uploading'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
+  const { data } = useQuery({
+    queryKey: MY_AVATAR_QUERY_KEY,
+    queryFn: () => getMyAvatarUrl(),
+    staleTime: 30 * 60 * 1000,
+    initialData: initialImageUrl?.startsWith('http')
+      ? { avatarUrl: initialImageUrl }
+      : undefined,
+  })
 
-    const loadAvatar = async () => {
-      try {
-        const data = await getMyAvatarUrl()
-        if (!cancelled && data.avatarUrl) {
-          setAvatarUrl(data.avatarUrl)
-        }
-      } catch {
-        // Silently ignore initial avatar fetch failures
-      }
-    }
-
-    void loadAvatar()
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const avatarUrl = data?.avatarUrl ?? null
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -91,7 +88,7 @@ export function AvatarUpload({ userName, initialImageUrl }: AvatarUploadProps) {
       }
 
       const { avatarUrl: freshUrl } = await saveUserAvatar({ data: { key } })
-      setAvatarUrl(freshUrl)
+      queryClient.setQueryData(MY_AVATAR_QUERY_KEY, { avatarUrl: freshUrl })
       setMessage('Avatar updated.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to upload avatar')
@@ -99,6 +96,19 @@ export function AvatarUpload({ userName, initialImageUrl }: AvatarUploadProps) {
     } finally {
       setStatus('idle')
     }
+  }
+
+  if (!showUploadControls) {
+    return (
+      <Avatar className="size-12 shrink-0">
+        {avatarUrl ? (
+          <AvatarImage src={avatarUrl} alt={`${userName}'s avatar`} />
+        ) : null}
+        <AvatarFallback className="text-sm font-medium">
+          {getInitials(userName) || '?'}
+        </AvatarFallback>
+      </Avatar>
+    )
   }
 
   return (
@@ -127,6 +137,7 @@ export function AvatarUpload({ userName, initialImageUrl }: AvatarUploadProps) {
             disabled={status !== 'idle'}
             onClick={() => fileInputRef.current?.click()}
           >
+            {status === 'uploading' && <Spinner className="size-3.5" />}
             {status === 'uploading' ? 'Uploading...' : 'Upload photo'}
           </Button>
           <p className="text-xs text-muted-foreground">

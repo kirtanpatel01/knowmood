@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '#/db/index'
 import { user } from '#/db/schema'
@@ -172,6 +172,43 @@ export const saveUserAvatar = createServerFn({ method: 'POST' })
     })
 
     return { avatarUrl, expiresIn: 3600 }
+  })
+
+export const getAvatarUrlsByUserIds = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      userIds: z.array(z.string().min(1)).max(50),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireSessionUser()
+    if (data.userIds.length === 0) return { avatars: {} as Record<string, string> }
+
+    const rows = await db
+      .select({ id: user.id, image: user.image })
+      .from(user)
+      .where(inArray(user.id, data.userIds))
+
+    const avatars: Record<string, string> = {}
+    await Promise.all(
+      rows.map(async (row) => {
+        if (!row.image) return
+        if (
+          row.image.startsWith('http://') ||
+          row.image.startsWith('https://')
+        ) {
+          avatars[row.id] = row.image
+          return
+        }
+        avatars[row.id] = await presignS3Url({
+          method: 'GET',
+          key: row.image,
+          expiresIn: 3600,
+        })
+      }),
+    )
+
+    return { avatars }
   })
 
 export const getMyAvatarUrl = createServerFn({ method: 'GET' }).handler(

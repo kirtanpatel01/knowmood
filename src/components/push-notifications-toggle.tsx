@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Alert, AlertDescription } from '#/components/ui/alert'
-import { Button } from '#/components/ui/button'
+import { Switch } from '#/components/ui/switch'
 import {
   deletePushSubscription,
   getVapidPublicKey,
   savePushSubscription,
-} from '#/lib/bond.functions'
+} from '#/functions/bond.functions'
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -91,28 +91,23 @@ export function PushNotificationsToggle() {
 
   return (
     <section className="space-y-3">
-      <div>
-        <h2 className="text-base font-semibold">Push Notifications</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {supported
-            ? 'Get notified on this device when your partner changes their mood.'
-            : 'Push notifications require a supported browser (or installing the app on iOS).'}
-        </p>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-base font-semibold">Notifications</h2>
+        {supported && (
+          <Switch
+            checked={subscribed}
+            disabled={busy}
+            aria-label="Toggle push notifications"
+            onCheckedChange={() => {
+              void handleToggle()
+            }}
+          />
+        )}
       </div>
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
-      )}
-      {supported && (
-        <Button
-          size="sm"
-          variant={subscribed ? 'outline' : 'default'}
-          disabled={busy}
-          onClick={handleToggle}
-        >
-          {subscribed ? 'Disable Notifications' : 'Enable Notifications'}
-        </Button>
       )}
     </section>
   )

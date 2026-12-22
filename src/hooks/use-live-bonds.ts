@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef } from 'react'
 import { sealedBondsQueryOptions } from '#/lib/queries'
-import { getSealedBondsQuery } from '#/lib/realtime.functions'
+import { getSealedBondsQuery } from '#/functions/realtime.functions'
 
 export function LiveBondsWatcher() {
   const router = useRouter()

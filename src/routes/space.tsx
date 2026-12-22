@@ -13,7 +13,7 @@ import {
 } from '#/components/ui/empty'
 import { Spinner } from '#/components/ui/spinner'
 import { LiveBondsWatcher } from '#/hooks/use-live-bonds'
-import { getSessionUser } from '#/lib/auth.functions'
+import { getSessionUser } from '#/functions/auth.functions'
 import {
   sealedBondsQueryOptions,
   sealedNotificationsQueryOptions,

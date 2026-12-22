@@ -1,3 +1,13 @@
+import {
+  IconClock,
+  IconClockFilled,
+  IconHome,
+  IconHomeFilled,
+  IconSettings,
+  IconSettingsFilled,
+  IconUser,
+  IconUserFilled,
+} from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 import { Bell, History, Home, Settings } from 'lucide-react'
 import { Suspense } from 'react'
@@ -23,7 +33,7 @@ function NotificationFallback() {
 
 export function UniversalHeader({ user }: { user: HeaderUser | null }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3">
+    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-2 bg-background">
       <div className="flex items-center gap-2">
         <Logo />
         <div className="hidden md:block">
@@ -63,46 +73,59 @@ export function UniversalHeader({ user }: { user: HeaderUser | null }) {
   )
 }
 
+const MOBILE_NAV_ITEMS = [
+  { to: '/space', label: 'Space', Icon: IconHome, ActiveIcon: IconHomeFilled },
+  {
+    to: '/bond',
+    label: 'Bond',
+    Icon: IconUser,
+    ActiveIcon: IconUserFilled,
+  },
+  {
+    to: '/history',
+    label: 'History',
+    Icon: IconClock,
+    ActiveIcon: IconClockFilled,
+  },
+  {
+    to: '/settings',
+    label: 'Settings',
+    Icon: IconSettings,
+    ActiveIcon: IconSettingsFilled,
+  },
+] as const
+
 export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
   if (!user) return null
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed right-0 bottom-0 left-0 z-50 grid w-full grid-cols-3 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 grid w-full grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <Button
-        variant="ghost"
-        size="icon"
-        asChild
-        className="h-14 w-full rounded-none"
-      >
-        <Link to="/space" aria-label="Space">
-          <Home className="size-5" />
-        </Link>
-      </Button>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        asChild
-        className="h-14 w-full rounded-none"
-      >
-        <Link to="/history" aria-label="History">
-          <History className="size-5" />
-        </Link>
-      </Button>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        asChild
-        className="h-14 w-full rounded-none"
-      >
-        <Link to="/settings" aria-label="Settings">
-          <Settings className="size-5" />
-        </Link>
-      </Button>
+      {MOBILE_NAV_ITEMS.map(({ to, label, Icon, ActiveIcon }) => (
+        <Button
+          key={to}
+          variant="ghost"
+          size="icon"
+          asChild
+          className="h-10 w-full rounded-none text-muted-foreground"
+        >
+          <Link
+            to={to}
+            aria-label={label}
+            activeProps={{ className: 'text-foreground bg-muted/60' }}
+          >
+            {({ isActive }) =>
+              isActive ? (
+                <ActiveIcon className="size-5" fill="black" />
+              ) : (
+                <Icon className="size-5" />
+              )
+            }
+          </Link>
+        </Button>
+      ))}
     </nav>
   )
 }

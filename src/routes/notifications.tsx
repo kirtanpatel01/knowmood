@@ -2,6 +2,8 @@ import { useLiveQuery } from '@neon/realtime-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
+import { Trash2 } from 'lucide-react'
+import { PageContainer } from '#/components/page-container'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
@@ -19,12 +21,16 @@ import {
   ItemTitle,
 } from '#/components/ui/item'
 import { Spinner } from '#/components/ui/spinner'
-import { markNotificationsRead } from '#/lib/bond.functions'
+import {
+  clearAllNotifications,
+  deleteNotification,
+  markNotificationsRead,
+} from '#/functions/notification.functions'
 import {
   sealedNotificationsQueryOptions,
   spaceBondQueryOptions,
 } from '#/lib/queries'
-import { getSealedNotificationsQuery } from '#/lib/realtime.functions'
+import { getSealedNotificationsQuery } from '#/functions/realtime.functions'
 
 export const Route = createFileRoute('/notifications')({
   loader: async ({ context }) => {
@@ -50,6 +56,8 @@ function NotificationsPage() {
     sealedNotificationsQueryOptions,
   )
   const [isMarking, setIsMarking] = useState(false)
+  const [isClearing, setIsClearing] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const refreshQuery = useCallback(() => getSealedNotificationsQuery(), [])
   const { data } = useLiveQuery(sealedNotifications, { refreshQuery })
@@ -66,25 +74,51 @@ function NotificationsPage() {
     }
   }
 
+  const handleClearAll = async () => {
+    setIsClearing(true)
+    try {
+      await clearAllNotifications()
+    } finally {
+      setIsClearing(false)
+    }
+  }
+
+  const handleDelete = async (id: number) => {
+    setDeletingId(id)
+    try {
+      await deleteNotification({ data: { id } })
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-lg px-6 pt-20 pb-24 md:pb-8">
+    <PageContainer className="max-w-lg px-4">
       <header className="mb-6 flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Notifications</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Bond requests and mood updates in realtime
-          </p>
+        <div className="flex shrink-0 items-center gap-2">
+          {unreadCount > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isMarking}
+              onClick={handleMarkAllRead}
+            >
+              {isMarking && <Spinner className="size-3.5" />}
+              Mark all read
+            </Button>
+          )}
+          {items.length > 0 && (
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={isClearing}
+              onClick={handleClearAll}
+            >
+              {isClearing && <Spinner className="size-3.5" />}
+              Clear all
+            </Button>
+          )}
         </div>
-        {unreadCount > 0 && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isMarking}
-            onClick={handleMarkAllRead}
-          >
-            Mark all read
-          </Button>
-        )}
       </header>
 
       {items.length === 0 ? (
@@ -104,11 +138,22 @@ function NotificationsPage() {
                   {new Date(n.created_at).toLocaleString()}
                 </ItemDescription>
               </ItemContent>
-              {!n.read && (
-                <ItemActions>
-                  <Badge variant="secondary">New</Badge>
-                </ItemActions>
-              )}
+              <ItemActions>
+                {!n.read && <Badge variant="secondary">New</Badge>}
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="Clear notification"
+                  disabled={deletingId === n.id}
+                  onClick={() => handleDelete(n.id)}
+                >
+                  {deletingId === n.id ? (
+                    <Spinner className="size-3.5" />
+                  ) : (
+                    <Trash2 className="size-4 text-muted-foreground" />
+                  )}
+                </Button>
+              </ItemActions>
             </Item>
           ))}
         </ItemGroup>
@@ -119,6 +164,6 @@ function NotificationsPage() {
           <Link to="/space">Back to Space</Link>
         </Button>
       </div>
-    </main>
+    </PageContainer>
   )
 }

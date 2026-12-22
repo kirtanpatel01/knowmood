@@ -18,6 +18,7 @@ export const bond = pgTable('bond', {
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
   status: text('status').notNull().default('pending'),
+  exclusive: boolean('exclusive').notNull().default(false),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })

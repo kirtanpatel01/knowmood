@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select'
-import { updateMood } from '#/lib/bond.functions'
+import { updateMood } from '#/functions/bond.functions'
 
 export const MOODS = ['happy', 'sad', 'angry', 'bored'] as const
 export type Mood = (typeof MOODS)[number]

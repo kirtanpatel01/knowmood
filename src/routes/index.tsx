@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card'
-import { getSessionUser } from '#/lib/auth.functions'
+import { getSessionUser } from '#/functions/auth.functions'
 
 export const Route = createFileRoute('/')({
   beforeLoad: async () => {
