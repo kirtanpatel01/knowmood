@@ -32,7 +32,7 @@ function Home() {
             <Button>
               <Link to="/login">Login</Link>
             </Button>
-            <Button variant="outline">
+            <Button variant="outline"> 
               <Link to="/signup">Sign Up</Link>
             </Button>
           </CardFooter>
