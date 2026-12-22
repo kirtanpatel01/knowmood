@@ -15,6 +15,7 @@
     "NEON_FUNCTION_HOST_SUFFIX": ".compute.c-9.us-east-2.aws.neon.tech",
     "NEON_REALTIME_URL": "wss://ep-dry-sunset-beedpecz.rt.c-9.us-east-2.aws.neon.tech/",
     "VAPID_PUBLIC_KEY": "BIUVpeOP3lFgGk4nyBC0ZzHuYgUQCWTzsYFXUIoomRvxXAZRbsNuuXSIyvpqVukrxse3Mlz1l8qM5BpAD6LgSHI",
-    "VAPID_SUBJECT": "mailto:noreply@knowmood.app"
+    "VAPID_SUBJECT": "mailto:noreply@knowmood.app",
+    "VITE_AVATAR_FUNCTION_URL": "https://br-long-tooth-be2hmnd0-uploaduseravatar.compute.c-9.us-east-2.aws.neon.tech"
   }
 }
