@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { AvatarUpload } from '#/components/avatar-upload'
 import { PushNotificationsToggle } from '#/components/push-notifications-toggle'
 import { Alert, AlertDescription } from '#/components/ui/alert'
 import { Button } from '#/components/ui/button'
@@ -119,6 +120,7 @@ function SettingsPage() {
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold">Profile</h2>
+        <AvatarUpload userName={user.name} initialImageUrl={user.image} />
         {isEditing ? (
           <form onSubmit={handleSubmit}>
             <FieldGroup>
