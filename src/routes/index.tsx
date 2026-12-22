@@ -25,7 +25,7 @@ function Home() {
       <div className="w-full max-w-md">
         <Card>
           <CardHeader>
-            <CardTitle>KnowMood</CardTitle>
+            <CardTitle>Knowmood</CardTitle>
             <CardDescription>Sign in or create an account to open your space.</CardDescription>
           </CardHeader>
           <CardFooter className='flex gap-2'>

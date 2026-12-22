@@ -64,8 +64,8 @@ export const updateMood = createServerFn({ method: 'POST' })
           bored: '/moods/bored.png',
         }
         await sendPushToUser(partnerId, {
-          title: 'KnowMood',
-          body: message,
+          title: message,
+          body: '',
           url: '/space',
           icon: moodIcons[data.mood] ?? '/logo.svg',
         })

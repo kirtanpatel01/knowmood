@@ -38,7 +38,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
-        title: 'KnowMood',
+        title: 'Knowmood',
       },
       {
         name: 'theme-color',

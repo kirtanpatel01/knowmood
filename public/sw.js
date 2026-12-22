@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
 })
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'KnowMood', body: 'You have a new update.', url: '/space' }
+  let payload = { title: 'Knowmood', body: 'You have a new update.', url: '/space' }
   if (event.data) {
     try {
       payload = { ...payload, ...event.data.json() }
