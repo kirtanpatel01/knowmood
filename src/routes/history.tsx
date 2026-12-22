@@ -12,18 +12,22 @@ import {
   EmptyTitle,
 } from '#/components/ui/empty'
 import { Spinner } from '#/components/ui/spinner'
-import { getSessionUser } from '#/functions/auth.functions'
-import { getPartnerMoodHistory } from '#/functions/bond.functions'
+import {
+  partnerMoodHistoryQueryOptions,
+  sessionUserQueryOptions,
+} from '#/lib/queries'
 
 export const Route = createFileRoute('/history')({
-  beforeLoad: async () => {
-    const user = await getSessionUser()
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(
+      sessionUserQueryOptions,
+    )
     if (!user) {
       throw redirect({ to: '/login' })
     }
   },
-  loader: async () => {
-    return await getPartnerMoodHistory()
+  loader: async ({ context }) => {
+    return context.queryClient.ensureQueryData(partnerMoodHistoryQueryOptions)
   },
   pendingComponent: () => (
     <main className="flex min-h-dvh items-center justify-center p-6">

@@ -14,7 +14,7 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 30_000,
-    defaultPendingMs: 250,
+    defaultPendingMs: 200,
     defaultPendingMinMs: 200,
   })
 

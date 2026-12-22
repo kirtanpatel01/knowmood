@@ -14,23 +14,28 @@ import { authClient } from '#/lib/auth-client'
 import { getSessionUser, updateProfile } from '#/functions/auth.functions'
 import {
   breakBond,
-  getSpaceBondData,
   submitFeedback,
 } from '#/functions/bond.functions'
+import {
+  sessionUserQueryOptions,
+  spaceBondQueryOptions,
+} from '#/lib/queries'
 
 export const Route = createFileRoute('/settings')({
-  loader: async () => {
+  loader: async ({ context }) => {
     const [user, bondData] = await Promise.all([
-      getSessionUser(),
-      getSpaceBondData(),
+      context.queryClient.ensureQueryData(sessionUserQueryOptions),
+      context.queryClient.ensureQueryData(spaceBondQueryOptions),
     ])
     if (!user) {
       throw new Response('Unauthorized', { status: 401 })
     }
     return { user, activeBond: bondData.activeBond }
   },
-  beforeLoad: async () => {
-    const user = await getSessionUser()
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(
+      sessionUserQueryOptions,
+    )
     if (!user) {
       const { redirect } = await import('@tanstack/react-router')
       throw redirect({ to: '/login' })

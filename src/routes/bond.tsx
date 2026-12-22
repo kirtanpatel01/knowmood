@@ -36,12 +36,15 @@ import {
 import {
   sealedBondsQueryOptions,
   sealedNotificationsQueryOptions,
+  sessionUserQueryOptions,
   spaceBondQueryOptions,
 } from "#/lib/queries";
 
 export const Route = createFileRoute("/bond")({
-  beforeLoad: async () => {
-    const user = await getSessionUser();
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(
+      sessionUserQueryOptions,
+    );
     if (!user) throw redirect({ to: "/login" });
   },
   loader: async ({ context }) => {
