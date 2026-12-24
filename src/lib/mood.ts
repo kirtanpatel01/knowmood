@@ -3,14 +3,25 @@ import { db } from "#/db/index";
 import { bond, moodHistory, notification, user } from "#/db/schema";
 import { sendPushToUser } from "#/lib/push";
 
-export const VALID_MOODS = ["happy", "sad", "angry", "bored"] as const;
+export const VALID_MOODS = [
+  "happy",
+  "sad",
+  "angry",
+  "bored",
+  "dancing",
+  "sleepy",
+  "tired",
+] as const;
 export type ValidMood = (typeof VALID_MOODS)[number];
 
 const MOOD_ICONS: Record<ValidMood, string> = {
-  happy: "/moods/happy.png",
-  sad: "/moods/sad.png",
-  angry: "/moods/angry.png",
-  bored: "/moods/bored.png",
+  happy: "/moods/happy.webp",
+  sad: "/moods/sad.webp",
+  angry: "/moods/angry.webp",
+  bored: "/moods/bored.webp",
+  dancing: "/moods/dancing.webp",
+  sleepy: "/moods/sleepy.webp",
+  tired: "/moods/tired.webp",
 };
 
 /**

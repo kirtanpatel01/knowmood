@@ -13,22 +13,29 @@ export const Route = createFileRoute("/")({
 });
 
 const MOODS = [
-  { src: "/moods/happy.png", alt: "Happy" },
-  { src: "/moods/bored.png", alt: "Bored" },
-  { src: "/moods/sad.png", alt: "Sad" },
-  { src: "/moods/angry.png", alt: "Angry" },
+  { src: "/moods/happy.webp", alt: "Happy" },
+  { src: "/moods/dancing.webp", alt: "Dancing" },
+  { src: "/moods/bored.webp", alt: "Bored" },
+  { src: "/moods/sad.webp", alt: "Sad" },
+  { src: "/moods/angry.webp", alt: "Angry" },
+  { src: "/moods/sleepy.webp", alt: "Sleepy" },
+  { src: "/moods/tired.webp", alt: "Tired" },
 ];
 
 function Home() {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="mb-8 flex items-center gap-4">
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           {MOODS.map((mood) => (
             <img
               key={mood.alt}
               src={mood.src}
               alt={mood.alt}
+              width={56}
+              height={56}
+              loading="eager"
+              decoding="async"
               className="size-12 rounded-2xl object-contain sm:size-14"
             />
           ))}

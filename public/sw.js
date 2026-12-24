@@ -1,9 +1,16 @@
-const CACHE_NAME = "knowmood-v3";
+const CACHE_NAME = "knowmood-v4";
 const PRECACHE_URLS = [
   "/logo.svg",
   "/badge.svg",
   "/favicon.svg",
   "/manifest.webmanifest",
+  "/moods/happy.webp",
+  "/moods/sad.webp",
+  "/moods/angry.webp",
+  "/moods/bored.webp",
+  "/moods/dancing.webp",
+  "/moods/sleepy.webp",
+  "/moods/tired.webp",
 ];
 
 self.addEventListener("install", (event) => {

@@ -9,14 +9,25 @@ import {
 } from "#/components/ui/select";
 import { updateMood } from "#/functions/bond.functions";
 
-export const MOODS = ["happy", "sad", "angry", "bored"] as const;
+export const MOODS = [
+  "happy",
+  "sad",
+  "angry",
+  "bored",
+  "dancing",
+  "sleepy",
+  "tired",
+] as const;
 export type Mood = (typeof MOODS)[number];
 
 export const MOOD_IMAGE_URLS: Record<Mood, string> = {
-  happy: "/moods/happy.png",
-  sad: "/moods/sad.png",
-  angry: "/moods/angry.png",
-  bored: "/moods/bored.png",
+  happy: "/moods/happy.webp",
+  sad: "/moods/sad.webp",
+  angry: "/moods/angry.webp",
+  bored: "/moods/bored.webp",
+  dancing: "/moods/dancing.webp",
+  sleepy: "/moods/sleepy.webp",
+  tired: "/moods/tired.webp",
 };
 
 export function MoodSticker({ mood }: { mood: string }) {
@@ -27,6 +38,9 @@ export function MoodSticker({ mood }: { mood: string }) {
       alt={mood}
       width={88}
       height={88}
+      loading="eager"
+      decoding="async"
+      fetchPriority="high"
       className="size-22 object-contain"
     />
   );
@@ -35,7 +49,15 @@ export function MoodSticker({ mood }: { mood: string }) {
 export function MoodIcon({ mood }: { mood: string }) {
   const src = MOOD_IMAGE_URLS[mood as Mood] ?? MOOD_IMAGE_URLS.happy;
   return (
-    <img src={src} alt={mood} className="size-4 shrink-0 object-contain" />
+    <img
+      src={src}
+      alt={mood}
+      width={16}
+      height={16}
+      loading="eager"
+      decoding="async"
+      className="size-4 shrink-0 object-contain"
+    />
   );
 }
 

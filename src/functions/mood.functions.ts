@@ -3,7 +3,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { and, desc, eq, gte, lt, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "#/db/index";
-import { bond, moodHistory, moodToken, user } from "#/db/schema";
+import { bond, moodHistory, user } from "#/db/schema";
 import { auth } from "#/lib/auth";
 import { setUserMood, VALID_MOODS } from "#/lib/mood";
 
@@ -14,12 +14,6 @@ async function requireSession() {
   return session.user;
 }
 
-function createRandomToken(): string {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export const updateMood = createServerFn({ method: "POST" })
   .validator(z.object({ mood: z.enum(VALID_MOODS) }))
   .handler(async ({ data }) => {
@@ -27,62 +21,6 @@ export const updateMood = createServerFn({ method: "POST" })
     await setUserMood(currentUser.id, currentUser.name, data.mood);
     return { ok: true };
   });
-
-export const getMoodToken = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const currentUser = await requireSession();
-    const [existing] = await db
-      .select({
-        token: moodToken.token,
-        createdAt: moodToken.createdAt,
-        lastUsedAt: moodToken.lastUsedAt,
-      })
-      .from(moodToken)
-      .where(eq(moodToken.userId, currentUser.id));
-
-    return existing ?? null;
-  }
-);
-
-export const generateMoodToken = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const currentUser = await requireSession();
-    const token = createRandomToken();
-    const now = new Date();
-
-    const [saved] = await db
-      .insert(moodToken)
-      .values({
-        userId: currentUser.id,
-        token,
-        createdAt: now,
-        lastUsedAt: null,
-      })
-      .onConflictDoUpdate({
-        target: moodToken.userId,
-        set: {
-          token,
-          createdAt: now,
-          lastUsedAt: null,
-        },
-      })
-      .returning({
-        token: moodToken.token,
-        createdAt: moodToken.createdAt,
-        lastUsedAt: moodToken.lastUsedAt,
-      });
-
-    return saved;
-  }
-);
-
-export const revokeMoodToken = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const currentUser = await requireSession();
-    await db.delete(moodToken).where(eq(moodToken.userId, currentUser.id));
-    return { ok: true };
-  }
-);
 
 export const getPartnerMoodHistory = createServerFn({ method: "GET" }).handler(
   async () => {

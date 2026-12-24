@@ -9,7 +9,6 @@ import { useState } from "react";
 import { AvatarUpload } from "#/components/avatar-upload";
 import { PageContainer } from "#/components/page-container";
 import { PushNotificationsToggle } from "#/components/push-notifications-toggle";
-import { QuickMoodLinks } from "#/components/quick-mood-links";
 import { Alert, AlertDescription } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
@@ -243,9 +242,6 @@ function SettingsPage() {
 
       <Separator className="my-4" />
       <PushNotificationsToggle />
-
-      <Separator className="my-4" />
-      <QuickMoodLinks />
 
       <Separator className="my-4" />
       <section className="space-y-3 px-4">
