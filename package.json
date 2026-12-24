@@ -1,14 +1,17 @@
 {
   "name": "knowmood",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "imports": {
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "version:sync": "node scripts/sync-sw-version.mjs",
+    "dev": "node scripts/sync-sw-version.mjs && vite dev --port 3000",
     "generate-routes": "vite build",
-    "build": "vite build",
+    "build": "node scripts/sync-sw-version.mjs && vite build",
+    "postversion": "node scripts/sync-sw-version.mjs",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

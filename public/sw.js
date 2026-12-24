@@ -1,4 +1,4 @@
-const CACHE_NAME = "knowmood-v4";
+const CACHE_NAME = "knowmood-1.0.0";
 const PRECACHE_URLS = [
   "/logo.svg",
   "/badge.svg",
