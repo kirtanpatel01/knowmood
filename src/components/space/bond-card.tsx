@@ -1,23 +1,27 @@
-import { Link, useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
-import { Alert, AlertDescription } from '#/components/ui/alert'
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import { Link, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { Alert, AlertDescription } from "#/components/ui/alert";
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
+} from "#/components/ui/card";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from '#/components/ui/empty'
-import { Separator } from '#/components/ui/separator'
-import { breakBond, cancelBondRequest, respondToBondRequest } from '#/functions/bond.functions'
+} from "#/components/ui/empty";
+import { Separator } from "#/components/ui/separator";
+import {
+  breakBond,
+  cancelBondRequest,
+  respondToBondRequest,
+} from "#/functions/bond.functions";
 
 export function BondCard({
   activeBond,
@@ -25,34 +29,34 @@ export function BondCard({
   incomingRequests,
 }: {
   activeBond: {
-    bondId: number
-    partner: { name: string; username: string | null } | null
-  } | null
+    bondId: number;
+    partner: { name: string; username: string | null } | null;
+  } | null;
   outgoingRequest: {
-    bondId: number
-    receiver: { name: string; username: string | null } | null
-  } | null
+    bondId: number;
+    receiver: { name: string; username: string | null } | null;
+  } | null;
   incomingRequests: Array<{
-    bondId: number
-    requester: { name: string; username: string | null }
-  }>
+    bondId: number;
+    requester: { name: string; username: string | null };
+  }>;
 }) {
-  const router = useRouter()
-  const [busyKey, setBusyKey] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const router = useRouter();
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const runAction = async (key: string, fn: () => Promise<unknown>) => {
-    setError(null)
-    setBusyKey(key)
+    setError(null);
+    setBusyKey(key);
     try {
-      await fn()
-      await router.invalidate()
+      await fn();
+      await router.invalidate();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
-      setBusyKey(null)
+      setBusyKey(null);
     }
-  }
+  };
 
   return (
     <Card>
@@ -74,7 +78,7 @@ export function BondCard({
             <Badge>Bonded</Badge>
             <div>
               <p>Name: {activeBond.partner.name}</p>
-              <p>Username: {activeBond.partner.username ?? '—'}</p>
+              <p>Username: {activeBond.partner.username ?? "—"}</p>
             </div>
             <div className="flex gap-2">
               <Button asChild>
@@ -85,7 +89,7 @@ export function BondCard({
                 disabled={busyKey === `break-${activeBond.bondId}`}
                 onClick={() =>
                   runAction(`break-${activeBond.bondId}`, () =>
-                    breakBond({ data: { bondId: activeBond.bondId } }),
+                    breakBond({ data: { bondId: activeBond.bondId } })
                   )
                 }
               >
@@ -98,14 +102,16 @@ export function BondCard({
             <Badge variant="secondary">Pending</Badge>
             <div>
               <p>Name: {outgoingRequest.receiver.name}</p>
-              <p>Username: {outgoingRequest.receiver.username ?? '—'}</p>
+              <p>Username: {outgoingRequest.receiver.username ?? "—"}</p>
             </div>
             <Button
               variant="outline"
               disabled={busyKey === `cancel-${outgoingRequest.bondId}`}
               onClick={() =>
                 runAction(`cancel-${outgoingRequest.bondId}`, () =>
-                  cancelBondRequest({ data: { bondId: outgoingRequest.bondId } }),
+                  cancelBondRequest({
+                    data: { bondId: outgoingRequest.bondId },
+                  })
                 )
               }
             >
@@ -136,7 +142,7 @@ export function BondCard({
                   <div>
                     <p>{req.requester.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      @{req.requester.username ?? 'unknown'}
+                      @{req.requester.username ?? "unknown"}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -146,8 +152,8 @@ export function BondCard({
                       onClick={() =>
                         runAction(`accept-${req.bondId}`, () =>
                           respondToBondRequest({
-                            data: { bondId: req.bondId, action: 'accept' },
-                          }),
+                            data: { bondId: req.bondId, action: "accept" },
+                          })
                         )
                       }
                     >
@@ -160,8 +166,8 @@ export function BondCard({
                       onClick={() =>
                         runAction(`reject-${req.bondId}`, () =>
                           respondToBondRequest({
-                            data: { bondId: req.bondId, action: 'reject' },
-                          }),
+                            data: { bondId: req.bondId, action: "reject" },
+                          })
                         )
                       }
                     >
@@ -175,5 +181,5 @@ export function BondCard({
         )}
       </CardContent>
     </Card>
-  )
+  );
 }

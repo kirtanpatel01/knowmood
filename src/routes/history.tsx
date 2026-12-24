@@ -1,33 +1,38 @@
-import { createFileRoute, Link, redirect, useRouter } from '@tanstack/react-router'
-import { RefreshCw } from 'lucide-react'
-import { useState } from 'react'
-import { PageContainer } from '#/components/page-container'
-import { MoodIcon } from '#/components/space/mood'
-import { Button } from '#/components/ui/button'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
+import { RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { PageContainer } from "#/components/page-container";
+import { MoodIcon } from "#/components/space/mood";
+import { Button } from "#/components/ui/button";
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from '#/components/ui/empty'
-import { Spinner } from '#/components/ui/spinner'
+} from "#/components/ui/empty";
+import { Spinner } from "#/components/ui/spinner";
 import {
   partnerMoodHistoryQueryOptions,
   sessionUserQueryOptions,
-} from '#/lib/queries'
+} from "#/lib/queries";
 
-export const Route = createFileRoute('/history')({
+export const Route = createFileRoute("/history")({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(
-      sessionUserQueryOptions,
-    )
+      sessionUserQueryOptions
+    );
     if (!user) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: "/login" });
     }
   },
   loader: async ({ context }) => {
-    return context.queryClient.ensureQueryData(partnerMoodHistoryQueryOptions)
+    return context.queryClient.ensureQueryData(partnerMoodHistoryQueryOptions);
   },
   pendingComponent: () => (
     <main className="flex min-h-dvh items-center justify-center p-6">
@@ -35,36 +40,36 @@ export const Route = createFileRoute('/history')({
     </main>
   ),
   component: HistoryPage,
-})
+});
 
 function formatRelativeTime(dateInput: string | Date) {
-  const diffMs = Date.now() - new Date(dateInput).getTime()
-  const mins = Math.max(1, Math.floor(diffMs / 60_000))
-  if (mins < 60) return `${mins}m ago`
-  const hours = Math.floor(mins / 60)
-  return `${hours}h ago`
+  const diffMs = Date.now() - new Date(dateInput).getTime();
+  const mins = Math.max(1, Math.floor(diffMs / 60_000));
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  return `${hours}h ago`;
 }
 
 function formatClockTime(dateInput: string | Date) {
   return new Date(dateInput).toLocaleTimeString([], {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function HistoryPage() {
-  const { partner, history } = Route.useLoaderData()
-  const router = useRouter()
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  const { partner, history } = Route.useLoaderData();
+  const router = useRouter();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefresh = async () => {
-    setIsRefreshing(true)
+    setIsRefreshing(true);
     try {
-      await router.invalidate()
+      await router.invalidate();
     } finally {
-      setIsRefreshing(false)
+      setIsRefreshing(false);
     }
-  }
+  };
 
   if (!partner) {
     return (
@@ -83,7 +88,7 @@ function HistoryPage() {
           </EmptyContent>
         </Empty>
       </PageContainer>
-    )
+    );
   }
 
   return (
@@ -94,7 +99,7 @@ function HistoryPage() {
             {partner.name}&apos;s Mood History
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            @{partner.username ?? '—'} · Last 24 hours
+            @{partner.username ?? "—"} · Last 24 hours
           </p>
         </div>
         <Button
@@ -126,7 +131,7 @@ function HistoryPage() {
           <ul className="divide-y divide-border">
             {history.map((entry) => {
               const label =
-                entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)
+                entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1);
               return (
                 <li
                   key={entry.id}
@@ -137,7 +142,9 @@ function HistoryPage() {
                       <MoodIcon mood={entry.mood} />
                     </span>
                     <div>
-                      <p className="text-sm font-medium leading-none">{label}</p>
+                      <p className="text-sm font-medium leading-none">
+                        {label}
+                      </p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {formatClockTime(entry.createdAt)}
                       </p>
@@ -147,11 +154,11 @@ function HistoryPage() {
                     {formatRelativeTime(entry.createdAt)}
                   </span>
                 </li>
-              )
+              );
             })}
           </ul>
         )}
       </div>
     </PageContainer>
-  )
+  );
 }

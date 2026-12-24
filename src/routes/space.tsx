@@ -1,34 +1,34 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
-import { BondedCard } from '#/components/space/bonded-card'
-import { MoodSelector } from '#/components/space/mood'
-import { Button } from '#/components/ui/button'
-import { Card, CardContent } from '#/components/ui/card'
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { BondedCard } from "#/components/space/bonded-card";
+import { MoodSelector } from "#/components/space/mood";
+import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from '#/components/ui/empty'
-import { Spinner } from '#/components/ui/spinner'
-import { LiveBondsWatcher } from '#/hooks/use-live-bonds'
-import { getSessionUser } from '#/functions/auth.functions'
+} from "#/components/ui/empty";
+import { Spinner } from "#/components/ui/spinner";
+import { LiveBondsWatcher } from "#/hooks/use-live-bonds";
+import { getSessionUser } from "#/functions/auth.functions";
 import {
   sealedBondsQueryOptions,
   sealedNotificationsQueryOptions,
   sealedPartnerMoodQueryOptions,
   sessionUserQueryOptions,
   spaceBondQueryOptions,
-} from '#/lib/queries'
+} from "#/lib/queries";
 
-export const Route = createFileRoute('/space')({
+export const Route = createFileRoute("/space")({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(
-      sessionUserQueryOptions,
-    )
+      sessionUserQueryOptions
+    );
     if (!user) {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: "/login" });
     }
   },
   loader: async ({ context }) => {
@@ -36,13 +36,13 @@ export const Route = createFileRoute('/space')({
       context.queryClient.ensureQueryData(spaceBondQueryOptions),
       context.queryClient.ensureQueryData(sealedNotificationsQueryOptions),
       context.queryClient.ensureQueryData(sealedBondsQueryOptions),
-    ])
+    ]);
     if (bondData.activeBond?.partner) {
       await context.queryClient.ensureQueryData(
-        sealedPartnerMoodQueryOptions(bondData.activeBond.partner.id),
-      )
+        sealedPartnerMoodQueryOptions(bondData.activeBond.partner.id)
+      );
     }
-    return bondData
+    return bondData;
   },
   pendingComponent: () => (
     <main className="flex min-h-dvh items-center justify-center p-6">
@@ -50,10 +50,10 @@ export const Route = createFileRoute('/space')({
     </main>
   ),
   component: SpacePage,
-})
+});
 
 function SpacePage() {
-  const { data: bondData } = useSuspenseQuery(spaceBondQueryOptions)
+  const { data: bondData } = useSuspenseQuery(spaceBondQueryOptions);
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-6 pt-20 pb-24 md:pt-20 md:pb-6">
@@ -95,5 +95,5 @@ function SpacePage() {
         </div>
       )}
     </main>
-  )
+  );
 }

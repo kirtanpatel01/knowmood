@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router'
+import { Link } from "@tanstack/react-router";
 
-export function Logo({ className = '' }: { className?: string }) {
+export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link
       to="/"
@@ -14,5 +14,5 @@ export function Logo({ className = '' }: { className?: string }) {
       />
       <span>Knowmood</span>
     </Link>
-  )
+  );
 }

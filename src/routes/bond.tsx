@@ -43,7 +43,7 @@ import {
 export const Route = createFileRoute("/bond")({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(
-      sessionUserQueryOptions,
+      sessionUserQueryOptions
     );
     if (!user) throw redirect({ to: "/login" });
   },
@@ -80,7 +80,7 @@ function BondPage() {
     ? data.people.filter(
         (u) =>
           u.name.toLowerCase().includes(query) ||
-          (u.username?.toLowerCase().includes(query) ?? false),
+          (u.username?.toLowerCase().includes(query) ?? false)
       )
     : data.people;
   const userIds = data.people.map((u) => u.id);
@@ -137,7 +137,7 @@ function BondPage() {
               run(rel.bondId, () =>
                 respondToBondRequest({
                   data: { bondId: rel.bondId, action: "accept" },
-                }),
+                })
               )
             }
           >
@@ -152,7 +152,7 @@ function BondPage() {
               run(rel.bondId, () =>
                 respondToBondRequest({
                   data: { bondId: rel.bondId, action: "reject" },
-                }),
+                })
               )
             }
           >
@@ -172,7 +172,7 @@ function BondPage() {
           disabled={busy}
           onClick={() =>
             run(rel.bondId, () =>
-              cancelBondRequest({ data: { bondId: rel.bondId } }),
+              cancelBondRequest({ data: { bondId: rel.bondId } })
             )
           }
         >
@@ -396,7 +396,7 @@ function BondPage() {
                 await run(user.id, () =>
                   sendBondRequest({
                     data: { receiverId: user.id, exclusive: requestExclusive },
-                  }),
+                  })
                 );
               }}
             >

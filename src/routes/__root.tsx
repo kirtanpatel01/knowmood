@@ -1,107 +1,107 @@
-import { createRealtimeClient } from '@neon/realtime/client'
-import { drizzleParsers } from '@neon/realtime-drizzle/client'
-import { RealtimeProvider } from '@neon/realtime-react'
-import { useEffect, useState } from 'react'
+import { createRealtimeClient } from "@neon/realtime/client";
+import { drizzleParsers } from "@neon/realtime-drizzle/client";
+import { RealtimeProvider } from "@neon/realtime-react";
+import { useEffect, useState } from "react";
 import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
-} from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { TanStackDevtools } from '@tanstack/react-devtools'
+} from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { TanStackDevtools } from "@tanstack/react-devtools";
 
-import { ThemeProvider } from '#/components/theme-provider'
+import { ThemeProvider } from "#/components/theme-provider";
 import {
   MobileBottomNav,
   UniversalHeader,
-} from '#/components/universal-header'
-import { getSessionUser } from '#/functions/auth.functions'
-import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
+} from "#/components/universal-header";
+import { getSessionUser } from "#/functions/auth.functions";
+import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
-import appCss from '../styles.css?url'
+import appCss from "../styles.css?url";
 
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from "@tanstack/react-query";
 import { Agentation } from "agentation";
 
 interface MyRouterContext {
-  queryClient: QueryClient
+  queryClient: QueryClient;
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
     meta: [
       {
-        charSet: 'utf-8',
+        charSet: "utf-8",
       },
       {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       {
-        title: 'Knowmood',
+        title: "Knowmood",
       },
       {
-        name: 'theme-color',
-        content: '#09090b',
+        name: "theme-color",
+        content: "#09090b",
       },
     ],
     links: [
       {
-        rel: 'icon',
-        type: 'image/svg+xml',
-        href: '/logo.svg',
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "/logo.svg",
       },
       {
-        rel: 'apple-touch-icon',
-        href: '/logo.svg',
+        rel: "apple-touch-icon",
+        href: "/logo.svg",
       },
       {
-        rel: 'manifest',
-        href: '/manifest.webmanifest',
+        rel: "manifest",
+        href: "/manifest.webmanifest",
       },
       {
-        rel: 'stylesheet',
+        rel: "stylesheet",
         href: appCss,
       },
     ],
   }),
   loader: async () => {
-    const user = await getSessionUser()
-    return { user }
+    const user = await getSessionUser();
+    return { user };
   },
   shellComponent: RootDocument,
-})
+});
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { user } = Route.useLoaderData()
+  const { user } = Route.useLoaderData();
   const [realtimeClient, setRealtimeClient] = useState<ReturnType<
     typeof createRealtimeClient
-  > | null>(null)
+  > | null>(null);
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {})
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    const rawUrl = import.meta.env.NEON_REALTIME_URL?.trim()
-    if (!rawUrl) return
+    const rawUrl = import.meta.env.NEON_REALTIME_URL?.trim();
+    if (!rawUrl) return;
     const url = rawUrl
-      .replace(/^https:\/\//i, 'wss://')
-      .replace(/^http:\/\//i, 'ws://')
-    if (!/^wss?:\/\//i.test(url)) return
+      .replace(/^https:\/\//i, "wss://")
+      .replace(/^http:\/\//i, "ws://");
+    if (!/^wss?:\/\//i.test(url)) return;
     try {
       setRealtimeClient(
         createRealtimeClient({
           url,
           parsers: { ...drizzleParsers },
-        }),
-      )
+        })
+      );
     } catch (err) {
-      console.error('Failed to initialize realtime client:', err)
+      console.error("Failed to initialize realtime client:", err);
     }
-  }, [])
+  }, []);
 
   const content = (
     <>
@@ -109,7 +109,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       {children}
       <MobileBottomNav user={user} />
     </>
-  )
+  );
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -119,18 +119,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <ThemeProvider defaultTheme="system" storageKey="theme">
           {realtimeClient ? (
-            <RealtimeProvider client={realtimeClient}>{content}</RealtimeProvider>
+            <RealtimeProvider client={realtimeClient}>
+              {content}
+            </RealtimeProvider>
           ) : (
             content
           )}
         </ThemeProvider>
         <TanStackDevtools
           config={{
-            position: 'bottom-right',
+            position: "bottom-right",
           }}
           plugins={[
             {
-              name: 'Tanstack Router',
+              name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
             TanStackQueryDevtools,
@@ -140,5 +142,5 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

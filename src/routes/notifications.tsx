@@ -1,17 +1,17 @@
-import { useLiveQuery } from '@neon/realtime-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
-import { useCallback, useState } from 'react'
-import { Trash2 } from 'lucide-react'
-import { PageContainer } from '#/components/page-container'
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import { useLiveQuery } from "@neon/realtime-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { Trash2 } from "lucide-react";
+import { PageContainer } from "#/components/page-container";
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from '#/components/ui/empty'
+} from "#/components/ui/empty";
 import {
   Item,
   ItemActions,
@@ -19,28 +19,28 @@ import {
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from '#/components/ui/item'
-import { Spinner } from '#/components/ui/spinner'
+} from "#/components/ui/item";
+import { Spinner } from "#/components/ui/spinner";
 import {
   clearAllNotifications,
   deleteNotification,
   markNotificationsRead,
-} from '#/functions/notification.functions'
+} from "#/functions/notification.functions";
 import {
   sealedNotificationsQueryOptions,
   spaceBondQueryOptions,
-} from '#/lib/queries'
-import { getSealedNotificationsQuery } from '#/functions/realtime.functions'
+} from "#/lib/queries";
+import { getSealedNotificationsQuery } from "#/functions/realtime.functions";
 
-export const Route = createFileRoute('/notifications')({
+export const Route = createFileRoute("/notifications")({
   loader: async ({ context }) => {
     try {
       await Promise.all([
         context.queryClient.ensureQueryData(spaceBondQueryOptions),
         context.queryClient.ensureQueryData(sealedNotificationsQueryOptions),
-      ])
+      ]);
     } catch {
-      throw redirect({ to: '/login' })
+      throw redirect({ to: "/login" });
     }
   },
   pendingComponent: () => (
@@ -49,48 +49,48 @@ export const Route = createFileRoute('/notifications')({
     </main>
   ),
   component: NotificationsPage,
-})
+});
 
 function NotificationsPage() {
   const { data: sealedNotifications } = useSuspenseQuery(
-    sealedNotificationsQueryOptions,
-  )
-  const [isMarking, setIsMarking] = useState(false)
-  const [isClearing, setIsClearing] = useState(false)
-  const [deletingId, setDeletingId] = useState<number | null>(null)
+    sealedNotificationsQueryOptions
+  );
+  const [isMarking, setIsMarking] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const refreshQuery = useCallback(() => getSealedNotificationsQuery(), [])
-  const { data } = useLiveQuery(sealedNotifications, { refreshQuery })
+  const refreshQuery = useCallback(() => getSealedNotificationsQuery(), []);
+  const { data } = useLiveQuery(sealedNotifications, { refreshQuery });
 
-  const items = data ?? []
-  const unreadCount = items.filter((n) => !n.read).length
+  const items = data ?? [];
+  const unreadCount = items.filter((n) => !n.read).length;
 
   const handleMarkAllRead = async () => {
-    setIsMarking(true)
+    setIsMarking(true);
     try {
-      await markNotificationsRead()
+      await markNotificationsRead();
     } finally {
-      setIsMarking(false)
+      setIsMarking(false);
     }
-  }
+  };
 
   const handleClearAll = async () => {
-    setIsClearing(true)
+    setIsClearing(true);
     try {
-      await clearAllNotifications()
+      await clearAllNotifications();
     } finally {
-      setIsClearing(false)
+      setIsClearing(false);
     }
-  }
+  };
 
   const handleDelete = async (id: number) => {
-    setDeletingId(id)
+    setDeletingId(id);
     try {
-      await deleteNotification({ data: { id } })
+      await deleteNotification({ data: { id } });
     } finally {
-      setDeletingId(null)
+      setDeletingId(null);
     }
-  }
+  };
 
   return (
     <PageContainer className="max-w-lg px-4">
@@ -165,5 +165,5 @@ function NotificationsPage() {
         </Button>
       </div>
     </PageContainer>
-  )
+  );
 }

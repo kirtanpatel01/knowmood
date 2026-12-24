@@ -1,23 +1,23 @@
-import { useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
-import { Alert, AlertDescription } from '#/components/ui/alert'
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { Alert, AlertDescription } from "#/components/ui/alert";
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
+} from "#/components/ui/card";
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from '#/components/ui/empty'
-import { ScrollArea } from '#/components/ui/scroll-area'
-import { sendBondRequest } from '#/functions/bond.functions'
+} from "#/components/ui/empty";
+import { ScrollArea } from "#/components/ui/scroll-area";
+import { sendBondRequest } from "#/functions/bond.functions";
 
 export function AvailableUsersCard({
   users,
@@ -26,36 +26,38 @@ export function AvailableUsersCard({
   incomingRequesterIds,
 }: {
   users: Array<{
-    id: string
-    name: string
-    username: string | null
-  }>
-  canSendRequest: boolean
-  pendingReceiverId: string | null
-  incomingRequesterIds: string[]
+    id: string;
+    name: string;
+    username: string | null;
+  }>;
+  canSendRequest: boolean;
+  pendingReceiverId: string | null;
+  incomingRequesterIds: string[];
 }) {
-  const router = useRouter()
-  const [busyUserId, setBusyUserId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const router = useRouter();
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleAddUser = async (receiverId: string) => {
-    setError(null)
-    setBusyUserId(receiverId)
+    setError(null);
+    setBusyUserId(receiverId);
     try {
-      await sendBondRequest({ data: { receiverId } })
-      await router.invalidate()
+      await sendBondRequest({ data: { receiverId } });
+      await router.invalidate();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send request')
+      setError(err instanceof Error ? err.message : "Failed to send request");
     } finally {
-      setBusyUserId(null)
+      setBusyUserId(null);
     }
-  }
+  };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Available Users</CardTitle>
-        <CardDescription>Users who haven&apos;t made a bond yet</CardDescription>
+        <CardDescription>
+          Users who haven&apos;t made a bond yet
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {error && (
@@ -86,7 +88,7 @@ export function AvailableUsersCard({
                     <div>
                       <p>{u.name}</p>
                       <p className="text-sm text-muted-foreground">
-                        @{u.username ?? 'unknown'}
+                        @{u.username ?? "unknown"}
                       </p>
                     </div>
                     {pendingReceiverId === u.id ? (
@@ -101,7 +103,7 @@ export function AvailableUsersCard({
                         disabled={busyUserId === u.id}
                         onClick={() => handleAddUser(u.id)}
                       >
-                        {busyUserId === u.id ? 'Sending...' : 'Add'}
+                        {busyUserId === u.id ? "Sending..." : "Add"}
                       </Button>
                     )}
                   </div>
@@ -112,5 +114,5 @@ export function AvailableUsersCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

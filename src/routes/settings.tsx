@@ -1,120 +1,119 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
-import { AvatarUpload } from '#/components/avatar-upload'
-import { PageContainer } from '#/components/page-container'
-import { PushNotificationsToggle } from '#/components/push-notifications-toggle'
-import { Alert, AlertDescription } from '#/components/ui/alert'
-import { Button } from '#/components/ui/button'
-import { Field, FieldGroup, FieldLabel } from '#/components/ui/field'
-import { Input } from '#/components/ui/input'
-import { Separator } from '#/components/ui/separator'
-import { Spinner } from '#/components/ui/spinner'
-import { authClient } from '#/lib/auth-client'
-import { getSessionUser, updateProfile } from '#/functions/auth.functions'
+import { useQueryClient } from "@tanstack/react-query";
 import {
-  breakBond,
-  submitFeedback,
-} from '#/functions/bond.functions'
-import {
-  sessionUserQueryOptions,
-  spaceBondQueryOptions,
-} from '#/lib/queries'
+  createFileRoute,
+  redirect,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
+import { useState } from "react";
+import { AvatarUpload } from "#/components/avatar-upload";
+import { PageContainer } from "#/components/page-container";
+import { PushNotificationsToggle } from "#/components/push-notifications-toggle";
+import { QuickMoodLinks } from "#/components/quick-mood-links";
+import { Alert, AlertDescription } from "#/components/ui/alert";
+import { Button } from "#/components/ui/button";
+import { Field, FieldGroup, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { Separator } from "#/components/ui/separator";
+import { Spinner } from "#/components/ui/spinner";
+import { authClient } from "#/lib/auth-client";
+import { updateProfile } from "#/functions/auth.functions";
+import { breakBond, submitFeedback } from "#/functions/bond.functions";
+import { sessionUserQueryOptions, spaceBondQueryOptions } from "#/lib/queries";
 
-export const Route = createFileRoute('/settings')({
+export const Route = createFileRoute("/settings")({
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.ensureQueryData(
+      sessionUserQueryOptions
+    );
+    if (!user) {
+      throw redirect({ to: "/login" });
+    }
+  },
   loader: async ({ context }) => {
     const [user, bondData] = await Promise.all([
       context.queryClient.ensureQueryData(sessionUserQueryOptions),
       context.queryClient.ensureQueryData(spaceBondQueryOptions),
-    ])
+    ]);
     if (!user) {
-      throw new Response('Unauthorized', { status: 401 })
+      throw redirect({ to: "/login" });
     }
-    return { user, activeBond: bondData.activeBond }
-  },
-  beforeLoad: async ({ context }) => {
-    const user = await context.queryClient.ensureQueryData(
-      sessionUserQueryOptions,
-    )
-    if (!user) {
-      const { redirect } = await import('@tanstack/react-router')
-      throw redirect({ to: '/login' })
-    }
+    return { user, activeBond: bondData.activeBond };
   },
   component: SettingsPage,
-})
+});
 
 function SettingsPage() {
-  const { user, activeBond } = Route.useLoaderData()
-  const router = useRouter()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const [isEditing, setIsEditing] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [isBreaking, setIsBreaking] = useState(false)
-  const [bondError, setBondError] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [name, setName] = useState(user.name)
-  const [username, setUsername] = useState(user.username ?? '')
-  const [email, setEmail] = useState(user.email)
-  const [feedbackMessage, setFeedbackMessage] = useState('')
-  const [isSendingFeedback, setIsSendingFeedback] = useState(false)
-  const [feedbackError, setFeedbackError] = useState<string | null>(null)
-  const [feedbackSent, setFeedbackSent] = useState(false)
+  const { user, activeBond } = Route.useLoaderData();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isBreaking, setIsBreaking] = useState(false);
+  const [bondError, setBondError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState(user.name);
+  const [username, setUsername] = useState(user.username ?? "");
+  const [email, setEmail] = useState(user.email);
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackSent, setFeedbackSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    setIsSaving(true)
+    e.preventDefault();
+    setError(null);
+    setIsSaving(true);
     try {
-      await updateProfile({ data: { name, username, email } })
-      await router.invalidate()
-      setIsEditing(false)
+      await updateProfile({ data: { name, username, email } });
+      await router.invalidate();
+      setIsEditing(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update profile')
+      setError(err instanceof Error ? err.message : "Failed to update profile");
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }
+  };
 
   const handleSignOut = async () => {
-    await authClient.signOut()
-    queryClient.clear()
-    await router.invalidate()
-    await navigate({ to: '/login' })
-  }
+    await authClient.signOut();
+    queryClient.clear();
+    await router.invalidate();
+    await navigate({ to: "/login" });
+  };
 
   const handleBreakBond = async () => {
-    if (!activeBond) return
-    setBondError(null)
-    setIsBreaking(true)
+    if (!activeBond) return;
+    setBondError(null);
+    setIsBreaking(true);
     try {
-      await breakBond({ data: { bondId: activeBond.bondId } })
-      await router.invalidate()
+      await breakBond({ data: { bondId: activeBond.bondId } });
+      await router.invalidate();
     } catch (err) {
-      setBondError(err instanceof Error ? err.message : 'Failed to break bond')
+      setBondError(err instanceof Error ? err.message : "Failed to break bond");
     } finally {
-      setIsBreaking(false)
+      setIsBreaking(false);
     }
-  }
+  };
 
   const handleFeedbackSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setFeedbackError(null)
-    setFeedbackSent(false)
-    setIsSendingFeedback(true)
+    e.preventDefault();
+    setFeedbackError(null);
+    setFeedbackSent(false);
+    setIsSendingFeedback(true);
     try {
-      await submitFeedback({ data: { message: feedbackMessage } })
-      setFeedbackMessage('')
-      setFeedbackSent(true)
+      await submitFeedback({ data: { message: feedbackMessage } });
+      setFeedbackMessage("");
+      setFeedbackSent(true);
     } catch (err) {
       setFeedbackError(
-        err instanceof Error ? err.message : 'Failed to send feedback',
-      )
+        err instanceof Error ? err.message : "Failed to send feedback"
+      );
     } finally {
-      setIsSendingFeedback(false)
+      setIsSendingFeedback(false);
     }
-  }
+  };
 
   return (
     <PageContainer>
@@ -182,7 +181,7 @@ function SettingsPage() {
                 <div className="flex items-baseline gap-2">
                   <p className="truncate text-base font-medium">{user.name}</p>
                   <p className="truncate text-muted-foreground">
-                    @{user.username ?? '—'}
+                    @{user.username ?? "—"}
                   </p>
                 </div>
                 <p className="truncate text-muted-foreground">{user.email}</p>
@@ -193,11 +192,11 @@ function SettingsPage() {
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  setError(null)
-                  setName(user.name)
-                  setUsername(user.username ?? '')
-                  setEmail(user.email)
-                  setIsEditing(true)
+                  setError(null);
+                  setName(user.name);
+                  setUsername(user.username ?? "");
+                  setEmail(user.email);
+                  setIsEditing(true);
                 }}
               >
                 Edit
@@ -218,7 +217,8 @@ function SettingsPage() {
               <div className="min-w-0">
                 <h2 className="text-base font-semibold">Active Bond</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Bonded with {activeBond.partner.name} (@{activeBond.partner.username ?? '—'})
+                  Bonded with {activeBond.partner.name} (@
+                  {activeBond.partner.username ?? "—"})
                 </p>
               </div>
               <Button
@@ -243,6 +243,9 @@ function SettingsPage() {
 
       <Separator className="my-4" />
       <PushNotificationsToggle />
+
+      <Separator className="my-4" />
+      <QuickMoodLinks />
 
       <Separator className="my-4" />
       <section className="space-y-3 px-4">
@@ -283,5 +286,5 @@ function SettingsPage() {
         </form>
       </section>
     </PageContainer>
-  )
+  );
 }

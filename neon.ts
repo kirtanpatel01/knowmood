@@ -12,7 +12,13 @@ export default defineConfig({
     avatars: { access: "private" },
   },
   triggers: {
-    "crop-avatars": { type: "storage_object_created", function: "uploaduseravatar", bucket: "avatars", prefix: "avatars/", functionPath: "/object" },
+    "crop-avatars": {
+      type: "storage_object_created",
+      function: "uploaduseravatar",
+      bucket: "avatars",
+      prefix: "avatars/",
+      functionPath: "/object",
+    },
   },
   // Declare your Neon services here
   preview: {

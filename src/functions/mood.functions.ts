@@ -1,115 +1,122 @@
-import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeaders } from '@tanstack/react-start/server'
-import { and, desc, eq, gte, lt, or } from 'drizzle-orm'
-import { z } from 'zod'
-import { db } from '#/db/index'
-import { bond, moodHistory, notification, user } from '#/db/schema'
-import { auth } from '#/lib/auth'
-import { sendPushToUser } from '#/lib/push'
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeaders } from "@tanstack/react-start/server";
+import { and, desc, eq, gte, lt, or } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "#/db/index";
+import { bond, moodHistory, moodToken, user } from "#/db/schema";
+import { auth } from "#/lib/auth";
+import { setUserMood, VALID_MOODS } from "#/lib/mood";
 
 async function requireSession() {
-  const headers = getRequestHeaders()
-  const session = await auth.api.getSession({ headers })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user
+  const headers = getRequestHeaders();
+  const session = await auth.api.getSession({ headers });
+  if (!session?.user) throw new Error("Unauthorized");
+  return session.user;
 }
 
-export const updateMood = createServerFn({ method: 'POST' })
-  .validator(z.object({ mood: z.enum(['happy', 'sad', 'angry', 'bored']) }))
+function createRandomToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export const updateMood = createServerFn({ method: "POST" })
+  .validator(z.object({ mood: z.enum(VALID_MOODS) }))
   .handler(async ({ data }) => {
-    const currentUser = await requireSession()
+    const currentUser = await requireSession();
+    await setUserMood(currentUser.id, currentUser.name, data.mood);
+    return { ok: true };
+  });
 
-    await db
-      .update(user)
-      .set({ mood: data.mood, updatedAt: new Date() })
-      .where(eq(user.id, currentUser.id))
-
-    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000)
-    await db.delete(moodHistory).where(lt(moodHistory.createdAt, cutoff))
-    await db.insert(moodHistory).values({
-      userId: currentUser.id,
-      mood: data.mood,
-    })
-
-    const [activeBond] = await db
-      .select()
-      .from(bond)
-      .where(
-        and(
-          eq(bond.status, 'accepted'),
-          or(
-            eq(bond.requesterId, currentUser.id),
-            eq(bond.receiverId, currentUser.id),
-          ),
-        ),
-      )
-
-    if (activeBond) {
-      const partnerId =
-        activeBond.requesterId === currentUser.id
-          ? activeBond.receiverId
-          : activeBond.requesterId
-      const formatted = data.mood.charAt(0).toUpperCase() + data.mood.slice(1)
-      const message = `${currentUser.name} is now feeling ${formatted}`
-      await db.insert(notification).values({
-        userId: partnerId,
-        type: 'mood_changed',
-        message,
-      })
-      try {
-        const moodIcons: Record<string, string> = {
-          happy: '/moods/happy.png',
-          sad: '/moods/sad.png',
-          angry: '/moods/angry.png',
-          bored: '/moods/bored.png',
-        }
-        await sendPushToUser(partnerId, {
-          title: message,
-          body: '',
-          url: '/space',
-          icon: moodIcons[data.mood] ?? '/logo.svg',
-        })
-      } catch (err) {
-        console.error('Push notification failed:', err)
-      }
-    }
-
-    return { ok: true }
-  })
-
-export const getPartnerMoodHistory = createServerFn({ method: 'GET' }).handler(
+export const getMoodToken = createServerFn({ method: "GET" }).handler(
   async () => {
-    const currentUser = await requireSession()
-    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    const currentUser = await requireSession();
+    const [existing] = await db
+      .select({
+        token: moodToken.token,
+        createdAt: moodToken.createdAt,
+        lastUsedAt: moodToken.lastUsedAt,
+      })
+      .from(moodToken)
+      .where(eq(moodToken.userId, currentUser.id));
 
-    await db.delete(moodHistory).where(lt(moodHistory.createdAt, cutoff))
+    return existing ?? null;
+  }
+);
+
+export const generateMoodToken = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const currentUser = await requireSession();
+    const token = createRandomToken();
+    const now = new Date();
+
+    const [saved] = await db
+      .insert(moodToken)
+      .values({
+        userId: currentUser.id,
+        token,
+        createdAt: now,
+        lastUsedAt: null,
+      })
+      .onConflictDoUpdate({
+        target: moodToken.userId,
+        set: {
+          token,
+          createdAt: now,
+          lastUsedAt: null,
+        },
+      })
+      .returning({
+        token: moodToken.token,
+        createdAt: moodToken.createdAt,
+        lastUsedAt: moodToken.lastUsedAt,
+      });
+
+    return saved;
+  }
+);
+
+export const revokeMoodToken = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const currentUser = await requireSession();
+    await db.delete(moodToken).where(eq(moodToken.userId, currentUser.id));
+    return { ok: true };
+  }
+);
+
+export const getPartnerMoodHistory = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const currentUser = await requireSession();
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    await db.delete(moodHistory).where(lt(moodHistory.createdAt, cutoff));
 
     const [activeBond] = await db
       .select()
       .from(bond)
       .where(
         and(
-          eq(bond.status, 'accepted'),
+          eq(bond.status, "accepted"),
           or(
             eq(bond.requesterId, currentUser.id),
-            eq(bond.receiverId, currentUser.id),
-          ),
-        ),
-      )
+            eq(bond.receiverId, currentUser.id)
+          )
+        )
+      );
 
-    if (!activeBond) return { partner: null, history: [] }
+    if (!activeBond) return { partner: null, history: [] };
 
     const partnerId =
       activeBond.requesterId === currentUser.id
         ? activeBond.receiverId
-        : activeBond.requesterId
+        : activeBond.requesterId;
 
     const [partner] = await db
       .select({ id: user.id, name: user.name, username: user.username })
       .from(user)
-      .where(eq(user.id, partnerId))
+      .where(eq(user.id, partnerId));
 
-    if (!partner) return { partner: null, history: [] }
+    if (!partner) return { partner: null, history: [] };
 
     const history = await db
       .select({
@@ -121,11 +128,11 @@ export const getPartnerMoodHistory = createServerFn({ method: 'GET' }).handler(
       .where(
         and(
           eq(moodHistory.userId, partnerId),
-          gte(moodHistory.createdAt, cutoff),
-        ),
+          gte(moodHistory.createdAt, cutoff)
+        )
       )
-      .orderBy(desc(moodHistory.createdAt))
+      .orderBy(desc(moodHistory.createdAt));
 
-    return { partner, history }
-  },
-)
+    return { partner, history };
+  }
+);

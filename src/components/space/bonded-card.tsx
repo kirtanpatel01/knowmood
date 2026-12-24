@@ -1,40 +1,40 @@
-import { useLiveQuery } from '@neon/realtime-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import { useCallback } from 'react'
-import { MoodSticker } from '#/components/space/mood'
+import { useLiveQuery } from "@neon/realtime-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { MoodSticker } from "#/components/space/mood";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
-import { sealedPartnerMoodQueryOptions } from '#/lib/queries'
-import { getSealedPartnerMoodQuery } from '#/functions/realtime.functions'
+} from "#/components/ui/card";
+import { sealedPartnerMoodQueryOptions } from "#/lib/queries";
+import { getSealedPartnerMoodQuery } from "#/functions/realtime.functions";
 
 export function BondedCard({
   partner,
 }: {
-  bondId?: number
+  bondId?: number;
   partner: {
-    id: string
-    name: string
-    username: string | null
-    mood: string
-  }
+    id: string;
+    name: string;
+    username: string | null;
+    mood: string;
+  };
 }) {
   const { data: sealedMoodQuery } = useSuspenseQuery(
-    sealedPartnerMoodQueryOptions(partner.id),
-  )
+    sealedPartnerMoodQueryOptions(partner.id)
+  );
 
   const refreshMood = useCallback(
     () => getSealedPartnerMoodQuery({ data: { partnerId: partner.id } }),
-    [partner.id],
-  )
+    [partner.id]
+  );
   const { data: liveMoodRows } = useLiveQuery(sealedMoodQuery, {
     refreshQuery: refreshMood,
-  })
-  const currentMood = liveMoodRows?.[0]?.mood ?? partner.mood
+  });
+  const currentMood = liveMoodRows?.[0]?.mood ?? partner.mood;
 
   return (
     <div className="w-full max-w-md md:max-w-none">
@@ -42,7 +42,7 @@ export function BondedCard({
         <CardHeader>
           <div className="text-center">
             <CardTitle>{partner.name}</CardTitle>
-            <CardDescription>@{partner.username ?? '—'}</CardDescription>
+            <CardDescription>@{partner.username ?? "—"}</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
@@ -55,5 +55,5 @@ export function BondedCard({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

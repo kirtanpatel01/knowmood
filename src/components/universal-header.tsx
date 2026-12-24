@@ -7,39 +7,34 @@ import {
   IconSettingsFilled,
   IconUser,
   IconUserFilled,
-} from '@tabler/icons-react'
-import { Link } from '@tanstack/react-router'
-import { Bell, History, Home, Settings } from 'lucide-react'
-import { Suspense } from 'react'
-import { Logo } from '#/components/logo'
-import { ModeToggle } from '#/components/mode-toggle'
-import { PwaInstallButton } from '#/components/pwa-install-button'
-import { NotificationPopover } from '#/components/space/notification-popover'
-import { Button } from '#/components/ui/button'
+} from "@tabler/icons-react";
+import { Link } from "@tanstack/react-router";
+import { Bell, History, Home, Settings } from "lucide-react";
+import { Suspense } from "react";
+import { Logo } from "#/components/logo";
+import { ModeToggle } from "#/components/mode-toggle";
+import { PwaInstallButton } from "#/components/pwa-install-button";
+import { NotificationPopover } from "#/components/space/notification-popover";
+import { Button } from "#/components/ui/button";
 
 type HeaderUser = {
-  name: string
-  username?: string | null
-  email: string
-}
+  name: string;
+  username?: string | null;
+  email: string;
+};
 
 function NotificationFallback() {
   return (
     <Button variant="outline" size="icon" aria-label="Notifications" disabled>
       <Bell />
     </Button>
-  )
+  );
 }
 
 export function UniversalHeader({ user }: { user: HeaderUser | null }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-2 bg-background border-b border-border/60">
-      <div className="flex items-center gap-2">
-        <Logo />
-        <div className="hidden md:block">
-          <ModeToggle />
-        </div>
-      </div>
+    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-2 bg-background border-b border-border/60 max-w-2xl mx-auto">
+      <Logo />
 
       <div className="flex items-center gap-2">
         <PwaInstallButton />
@@ -49,10 +44,7 @@ export function UniversalHeader({ user }: { user: HeaderUser | null }) {
             <NotificationPopover />
           </Suspense>
         )}
-
-        <div className="md:hidden">
-          <ModeToggle />
-        </div>
+        <ModeToggle />
 
         {user && (
           <div className="hidden items-center gap-2 md:flex">
@@ -70,33 +62,33 @@ export function UniversalHeader({ user }: { user: HeaderUser | null }) {
         )}
       </div>
     </header>
-  )
+  );
 }
 
 const MOBILE_NAV_ITEMS = [
-  { to: '/space', label: 'Space', Icon: IconHome, ActiveIcon: IconHomeFilled },
+  { to: "/space", label: "Space", Icon: IconHome, ActiveIcon: IconHomeFilled },
   {
-    to: '/bond',
-    label: 'Bond',
+    to: "/bond",
+    label: "Bond",
     Icon: IconUser,
     ActiveIcon: IconUserFilled,
   },
   {
-    to: '/history',
-    label: 'History',
+    to: "/history",
+    label: "History",
     Icon: IconClock,
     ActiveIcon: IconClockFilled,
   },
   {
-    to: '/settings',
-    label: 'Settings',
+    to: "/settings",
+    label: "Settings",
     Icon: IconSettings,
     ActiveIcon: IconSettingsFilled,
   },
-] as const
+] as const;
 
 export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <nav
@@ -114,7 +106,7 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
           <Link
             to={to}
             aria-label={label}
-            activeProps={{ className: 'text-foreground bg-muted/60' }}
+            activeProps={{ className: "text-foreground bg-muted/60" }}
           >
             {({ isActive }) =>
               isActive ? (
@@ -127,5 +119,5 @@ export function MobileBottomNav({ user }: { user: HeaderUser | null }) {
         </Button>
       ))}
     </nav>
-  )
+  );
 }
