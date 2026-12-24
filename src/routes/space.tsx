@@ -13,7 +13,6 @@ import {
 } from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
 import { LiveBondsWatcher } from "#/hooks/use-live-bonds";
-import { getSessionUser } from "#/functions/auth.functions";
 import {
   sealedBondsQueryOptions,
   sealedNotificationsQueryOptions,
@@ -67,7 +66,7 @@ function SpacePage() {
             />
           </div>
 
-          <Card className="mx-auto w-full max-w-xs">
+          <Card className="mx-auto w-full max-w-sm">
             <CardContent className="flex items-center justify-center">
               <MoodSelector initialMood={bondData.currentUserMood} />
             </CardContent>

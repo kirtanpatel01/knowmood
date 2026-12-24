@@ -74,6 +74,7 @@ export function PushNotificationsToggle() {
           data: {
             endpoint: json.endpoint,
             keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           },
         });
         setSubscribed(true);

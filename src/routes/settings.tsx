@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { useState } from "react";
 import { AvatarUpload } from "#/components/avatar-upload";
+import { CheckInReminders } from "#/components/check-in-reminders";
 import { PageContainer } from "#/components/page-container";
 import { PushNotificationsToggle } from "#/components/push-notifications-toggle";
 import { Alert, AlertDescription } from "#/components/ui/alert";
@@ -242,6 +243,9 @@ function SettingsPage() {
 
       <Separator className="my-4" />
       <PushNotificationsToggle />
+
+      <Separator className="my-4" />
+      <CheckInReminders />
 
       <Separator className="my-4" />
       <section className="space-y-3 px-4">

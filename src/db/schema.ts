@@ -62,3 +62,22 @@ export const pushSubscription = pgTable("push_subscription", {
   auth: text("auth").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const checkInReminder = pgTable("check_in_reminder", {
+  id: serial().primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
+  timezone: text("timezone").notNull().default("UTC"),
+  morningEnabled: boolean("morning_enabled").notNull().default(true),
+  morningTime: text("morning_time").notNull().default("09:00"),
+  noonEnabled: boolean("noon_enabled").notNull().default(true),
+  noonTime: text("noon_time").notNull().default("13:00"),
+  eveningEnabled: boolean("evening_enabled").notNull().default(true),
+  eveningTime: text("evening_time").notNull().default("18:00"),
+  nightEnabled: boolean("night_enabled").notNull().default(true),
+  nightTime: text("night_time").notNull().default("22:00"),
+  lastSentAt: timestamp("last_sent_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

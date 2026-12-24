@@ -407,6 +407,8 @@ export { getPartnerMoodHistory, updateMood } from "#/functions/mood.functions";
 export { markNotificationsRead } from "#/functions/notification.functions";
 export {
   deletePushSubscription,
+  getCheckInReminders,
   getVapidPublicKey,
+  saveCheckInReminders,
   savePushSubscription,
 } from "#/functions/push.functions";
