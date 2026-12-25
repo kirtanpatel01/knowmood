@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { updateMood } from "#/functions/bond.functions";
@@ -57,15 +58,14 @@ export function MoodIcon({ mood }: { mood: string }) {
 
 export function MoodSelector({ initialMood }: { initialMood: string }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [selectedMood, setSelectedMood] = useState(initialMood);
   const [pendingMood, setPendingMood] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!pendingMood) {
-      setSelectedMood(initialMood);
-    }
-  }, [initialMood, pendingMood]);
+    setSelectedMood(initialMood);
+  }, [initialMood]);
 
   const handleSelect = async (next: Mood) => {
     if (next === selectedMood && !pendingMood) return;
@@ -76,7 +76,10 @@ export function MoodSelector({ initialMood }: { initialMood: string }) {
 
     try {
       await updateMood({ data: { mood: next } });
-      await router.invalidate();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["space-bond"] }),
+        router.invalidate(),
+      ]);
     } catch (err) {
       setSelectedMood(previous);
       setError(err instanceof Error ? err.message : "Failed to update mood");
